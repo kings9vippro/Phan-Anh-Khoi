@@ -9,3 +9,7 @@ No login bypass, catalog access changes, playback performance modifications or R
 ## Runtime boundaries and verification
 
 The custom-build developer metadata and bundled CustomBuildCredits.txt use **Nhà Phát Triển Phạm Anh Khôi**, while retaining original author credits. The compiled UIKit credits screen does not read these resources and remains unchanged. `tools/verify_rebrand.py` validates the real output IPA, image CRCs, original executable/framework integrity, metadata and archive manifest. This is packaging regression testing, not iOS UI or playback testing. No Rust library is injected. Obtain the corresponding MilYan Swift/UIKit source and Xcode project before runtime changes; preserve existing working modules and upstream credits.
+
+## Regression coverage
+
+CI runs Python syntax checks, Bash syntax validation, 11 packaging unit tests and real IPA verification. The verifier rejects removed original resources and unapproved resource modifications. These checks do not execute the iOS app. The compiled app credit screen, button behavior, playback, Rust and device signing remain outside the verified scope until corresponding iOS source and signing assets are available.

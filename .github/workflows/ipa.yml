@@ -6,6 +6,7 @@ on:
       - MilYan.ipa
       - tools/rebrand.py
       - tools/verify_rebrand.py
+      - tools/test_rebrand.py
       - tools/sign.sh
       - .github/workflows/ipa.yml
   workflow_dispatch:
@@ -32,6 +33,12 @@ jobs:
           git rev-parse HEAD
           test -f MilYan.ipa
           shasum -a 256 MilYan.ipa
+      - name: Test packaging source and shell syntax
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tools/rebrand.py tools/verify_rebrand.py tools/test_rebrand.py
+          bash -n tools/sign.sh
+          python3 tools/test_rebrand.py
       - name: Inspect, extract and rebrand
         run: |
           set -euo pipefail

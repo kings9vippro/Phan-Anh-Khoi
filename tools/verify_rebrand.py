@@ -62,9 +62,18 @@ def main(original, ipa, manifest_path):
         for key in ("CFBundleIdentifier", "CFBundleExecutable", "MinimumOSVersion", "UIBackgroundModes"):
             require(info.get(key)==old_info.get(key), "Changed runtime configuration: "+key)
         require(new.read(base+info["CFBundleExecutable"])==old.read(base+info["CFBundleExecutable"]), "Executable modified")
-        for n in members:
-            if n.startswith(base+"Frameworks/"):
-                require(new.read(n)==old.read(n), "Framework changed: "+n)
+        old_members = {n for n in old.namelist() if n.startswith("Payload/") and not n.endswith("/")}
+        new_members = set(members)
+        def stale(n):
+            return "/_CodeSignature/" in n or n.endswith("/embedded.mobileprovision")
+        allowed_removed = {n for n in old_members if stale(n)}
+        require(old_members - new_members <= allowed_removed, "Original resource removed")
+        require(new_members - old_members <= {base+"CustomBuildCredits.txt"}, "Unexpected added resource")
+        mutable = {info_path, base+"CustomBuildCredits.txt"}
+        mutable.update(base+x["file"] for x in report["modified_images"])
+        mutable.update(base+x["file"] for x in report["localized_names"] if x["status"]=="updated")
+        for n in (old_members & new_members) - mutable:
+            require(new.read(n)==old.read(n), "Unapproved resource changed: "+n)
         credits = new.read(base+"CustomBuildCredits.txt").decode("utf-8")
         require(all(x in credits for x in ("Nhà Phát Triển Phạm Anh Khôi","MilanVu","Minhhozhang","Mochy Music")), "Credits missing")
         require(not any("/_CodeSignature/" in n or n.endswith("/embedded.mobileprovision") for n in members), "Stale signing data")

@@ -4,10 +4,8 @@ import argparse
 import hashlib
 import json
 import math
-import os
 from pathlib import Path, PurePosixPath
 import plistlib
-import re
 import shutil
 import stat
 import struct
@@ -27,14 +25,16 @@ def unpack(archive, root):
         seen = set()
         for i in z.infolist():
             rel = PurePosixPath(i.filename)
-            if rel.is_absolute() or ".." in rel.parts or "\\" in i.filename:
+            if not rel.parts or rel.is_absolute() or ".." in rel.parts or "\\" in i.filename:
                 raise ValueError(f"Unsafe archive entry: {i.filename}")
             if rel in seen:
                 raise ValueError(f"Duplicate archive entry: {i.filename}")
             seen.add(rel)
             mode = i.external_attr >> 16
-            if stat.S_ISLNK(mode):
-                raise ValueError(f"Unexpected symlink: {i.filename}")
+            if stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR):
+                raise ValueError(f"Unexpected special entry: {i.filename}")
+            if stat.S_IFMT(mode) == stat.S_IFDIR and not i.is_dir():
+                raise ValueError(f"Directory entry missing slash: {i.filename}")
             p = root.joinpath(*rel.parts)
             if i.is_dir():
                 p.mkdir(parents=True, exist_ok=True)
@@ -43,7 +43,7 @@ def unpack(archive, root):
                 with z.open(i) as src, p.open("wb") as dst:
                     shutil.copyfileobj(src, dst)
                 p.chmod((mode & 0o777) or 0o644)
-    apps = list((root / "Payload").glob("*.app"))
+    apps = [p for p in (root / "Payload").glob("*.app") if p.is_dir()]
     if len(apps) != 1:
         raise ValueError("Expected one top-level app")
     return apps[0]
@@ -77,7 +77,10 @@ def logo(width, height):
 def rebrand(app):
     info_path = app / "Info.plist"
     info = plistlib.loads(info_path.read_bytes())
-    exe = app / info["CFBundleExecutable"]
+    executable = info["CFBundleExecutable"]
+    if not isinstance(executable, str) or executable in ("", ".", "..") or Path(executable).name != executable or "\\" in executable:
+        raise ValueError("Invalid CFBundleExecutable")
+    exe = app / executable
     if not exe.is_file():
         raise ValueError("CFBundleExecutable not found")
     exe.chmod(exe.stat().st_mode | 0o111)
@@ -100,11 +103,17 @@ def rebrand(app):
         if not (p.name.startswith("AppIcon") or p.name.startswith("MilYanLogo")):
             continue
         data = p.read_bytes()
+        if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Invalid PNG signature: {p}")
         # Some Apple PNGs have CgBI before IHDR; parse chunks rather than assume offset.
         pos = 8
         while pos + 12 <= len(data):
             length, kind = struct.unpack(">I4s", data[pos:pos+8])
+            if pos + 12 + length > len(data):
+                raise ValueError(f"Truncated PNG chunk: {p}")
             if kind == b"IHDR":
+                if length != 13:
+                    raise ValueError(f"Invalid PNG header: {p}")
                 w,h = struct.unpack(">II", data[pos+8:pos+16])
                 if not (0 < w <= 1024 and 0 < h <= 1024):
                     raise ValueError(f"Invalid icon dimensions: {p}")
@@ -135,7 +144,8 @@ def rebrand(app):
             shutil.rmtree(p)
     for p in app.rglob("embedded.mobileprovision"):
         p.unlink()
-    assert digest(exe) == old_hash
+    if digest(exe) != old_hash:
+        raise ValueError("Executable unexpectedly changed")
     return {"original_name":old_name,"display_name":NAME,
             "bundle_identifier":info.get("CFBundleIdentifier"),
             "minimum_ios":info.get("MinimumOSVersion"),

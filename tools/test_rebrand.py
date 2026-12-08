@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Unit tests for packaging tools. These fixtures are not iOS runtime tests."""
+import io
+import plistlib
+import stat
+import tempfile
+import unittest
+import warnings
+import zipfile
+from pathlib import Path
+from rebrand import unpack, rebrand, logo, digest, NAME, DEVELOPER
+from verify_rebrand import verify_png
+
+class PackagingTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.archive = self.root / "input.ipa"
+        self.out = self.root / "expanded"
+
+    def zip(self, entries):
+        with zipfile.ZipFile(self.archive, "w") as z:
+            for name, data in entries:
+                z.writestr(name, data)
+
+    def fixture(self, executable="Music"):
+        info = {"CFBundleExecutable": executable, "CFBundleDisplayName":"MilYan",
+                "CFBundleName":"MilYan", "CFBundleIdentifier":"org.example.music"}
+        self.zip([("Payload/Music.app/Info.plist", plistlib.dumps(info)),
+                  ("Payload/Music.app/Music", b"fixture executable"),
+                  ("Payload/Music.app/AppIcon20x20@2x.png", logo(40,40)),
+                  ("Payload/Music.app/Frameworks/libExample.dylib", b"fixture library"),
+                  ("Payload/Music.app/_CodeSignature/CodeResources", b"old signature"),
+                  ("Payload/Music.app/embedded.mobileprovision", b"old profile")])
+
+    def test_rebrand_preserves_executable_and_library(self):
+        self.fixture()
+        input_hash = digest(self.archive)
+        app = unpack(self.archive,self.out)
+        exe_hash = digest(app/"Music")
+        lib_hash = digest(app/"Frameworks/libExample.dylib")
+        report = rebrand(app)
+        info = plistlib.loads((app/"Info.plist").read_bytes())
+        self.assertEqual(info["CFBundleDisplayName"],NAME)
+        self.assertEqual(info["CustomBuildDeveloper"],DEVELOPER)
+        self.assertEqual(info["CFBundleIdentifier"],"org.example.music")
+        self.assertEqual(digest(app/"Music"),exe_hash)
+        self.assertEqual(digest(app/"Frameworks/libExample.dylib"),lib_hash)
+        self.assertEqual(digest(self.archive),input_hash)
+        self.assertFalse((app/"_CodeSignature").exists())
+        self.assertFalse((app/"embedded.mobileprovision").exists())
+        self.assertFalse(report["runtime_modified"])
+        verify_png((app/"AppIcon20x20@2x.png").read_bytes(),40,40)
+
+    def test_traversal_rejected(self):
+        self.zip([("../outside",b"x")])
+        with self.assertRaises(ValueError): unpack(self.archive,self.out)
+        self.assertFalse((self.root/"outside").exists())
+
+    def test_absolute_path_rejected(self):
+        self.zip([("/outside",b"x")])
+        with self.assertRaises(ValueError): unpack(self.archive,self.out)
+
+    def test_symlink_rejected(self):
+        item=zipfile.ZipInfo("Payload/link")
+        item.create_system=3
+        item.external_attr=(stat.S_IFLNK|0o777)<<16
+        self.zip([(item,b"../../outside")])
+        with self.assertRaises(ValueError): unpack(self.archive,self.out)
+
+    def test_duplicate_rejected(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore",UserWarning)
+            self.zip([("Payload/same",b"a"),("Payload/same",b"b")])
+        with self.assertRaises(ValueError): unpack(self.archive,self.out)
+
+    def test_missing_app_rejected(self):
+        self.zip([("Payload/file",b"x")])
+        with self.assertRaises(ValueError): unpack(self.archive,self.out)
+
+    def test_multiple_apps_rejected(self):
+        self.zip([("Payload/A.app/file",b"a"),("Payload/B.app/file",b"b")])
+        with self.assertRaises(ValueError): unpack(self.archive,self.out)
+
+    def test_executable_path_rejected(self):
+        self.fixture("../Music")
+        app=unpack(self.archive,self.out)
+        with self.assertRaisesRegex(ValueError,"Invalid CFBundleExecutable"): rebrand(app)
+
+    def test_icon_crc_detects_damage(self):
+        data=bytearray(logo(20,20))
+        data[-1]^=1
+        with self.assertRaises(ValueError): verify_png(bytes(data),20,20)
+
+    def test_icon_dimensions_verified(self):
+        with self.assertRaises(ValueError): verify_png(logo(20,20),21,20)
+
+    def test_logo_is_deterministic(self):
+        self.assertEqual(logo(40,40),logo(40,40))
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)

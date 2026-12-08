@@ -61,7 +61,7 @@ private struct AcknowledgmentsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("app.name").font(.title2.weight(.semibold))
                 Text("legal.original")
-                Text("legal.license")
+                Text("legal.license").accessibilityIdentifier("legal.notice")
                 NavigationLink {
                     FullLicenseView()
                 } label: {

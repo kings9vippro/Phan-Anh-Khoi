@@ -17,9 +17,19 @@ final class PhanAnhKhoiUITests: XCTestCase {
     }
 
     private func scrollTo(_ element: XCUIElement) {
-        for _ in 0..<5 {
-            if element.isHittable { return }
-            app.swipeUp()
+        for _ in 0..<6 {
+            let tab = app.buttons["tab.library"]
+            let contentBottom = tab.exists ? tab.frame.minY - 12 : app.frame.maxY - 44
+            let navigation = app.navigationBars.firstMatch
+            let contentTop = navigation.exists ? navigation.frame.maxY + 4 : app.frame.minY + 60
+            if element.exists && element.isHittable && element.frame.minY >= contentTop && element.frame.maxY <= contentBottom {
+                return
+            }
+            // AX can call a partially offscreen row hittable below our floating controls.
+            // Scroll the actual content container until the whole control is in its usable area.
+            let collection = app.collectionViews.firstMatch
+            if collection.exists { collection.swipeUp() }
+            else { app.scrollViews.firstMatch.swipeUp() }
         }
     }
 
@@ -39,6 +49,8 @@ final class PhanAnhKhoiUITests: XCTestCase {
     }
 
     func testEmptyLibraryTabsAndSearch() {
+        // Includes cold app/automation/keyboard startup on the hosted simulator, not a UI speed gate.
+        executionTimeAllowance = 300
         launch()
         assertTouchTarget(app.buttons["library.import"])
         XCTAssertFalse(app.buttons["miniPlayer.open"].exists)
@@ -72,7 +84,10 @@ final class PhanAnhKhoiUITests: XCTestCase {
         XCTAssertTrue(acknowledgments.waitForExistence(timeout: 5))
         assertTouchTarget(acknowledgments)
         acknowledgments.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "GPL")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Acknowledgments & license"].waitForExistence(timeout: 10))
+        let notice = app.descendants(matching: .any)["legal.notice"].firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        XCTAssertTrue(notice.label.contains("GPL"))
     }
 
     func testSettingsThemeSelectionPersists() {

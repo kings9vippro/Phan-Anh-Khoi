@@ -69,3 +69,10 @@ PR để review: https://github.com/kings9vippro/Phan-Anh-Khoi/pull/1 — chưa 
 Không có source hoặc điểm tích hợp runtime mới được tìm thấy trong tệp. Không sửa binary, tên lớp runtime, âm lượng hệ thống hay hành vi playback. Giữ nguyên IPA gốc và LICENSE. Các nhãn cũ nhúng trong executable vẫn cần source để sửa an toàn.
 
 CI cho lượt bổ sung sẽ được liên kết qua PR #1 và phần bằng chứng bên dưới. CI chỉ tạo artifact **unsigned-review**, không ký hoặc tải lên tài sản ký. Đã hỏi người dùng về môi trường ký riêng, không yêu cầu gửi chứng chỉ/khóa/mật khẩu vào chat hoặc repo.
+
+
+### ESign và bằng chứng CI bổ sung
+
+Người dùng cho biết môi trường ký là **ESign**. Cloud hiện không có kết nối điều khiển iPhone/ESign; chưa đọc hoặc xác minh chứng chỉ/profile trong ứng dụng đó. Không thể tự ký từ Cloud bằng cấu hình nằm trên iPhone. `docs/ESIGN.md` hướng dẫn nhập IPA, xác minh danh tính/profile và kiểm tra riêng chữ ký/cài đặt; được đưa vào ZIP. Không đưa dữ liệu ký lên repo.
+
+CI của code kiểm tra sâu: https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48072860960 — tại thời điểm ghi còn chờ runner macOS. Kết quả local: 18 test, syntax, verifier, audit và kiểm tra toàn bộ checksum ZIP đều qua. Bản ZIP trước hướng dẫn ESign đã đọc lại đủ 8 tệp, CRC và checksum qua; bản bàn giao cuối có thêm `ESIGN.md` và được đóng lại bằng cùng công cụ ở `/workspace/Phan-Anh-Khoi-ESign-delivery`. Chưa ký, chưa kiểm thử iPhone. CI mới nhất luôn được hiển thị trong PR #1; không dùng trạng thái queued làm bằng chứng CI đã qua.

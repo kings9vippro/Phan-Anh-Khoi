@@ -48,6 +48,7 @@ def build(original, output):
     repo = Path(__file__).resolve().parent.parent
     shutil.copyfile(repo/'LICENSE', output/'LICENSE')
     shutil.copyfile(repo/'docs/STATUS.md', output/'STATUS.md')
+    shutil.copyfile(repo/'docs/ESIGN.md', output/'ESIGN.md')
     (output/'READ-ME.txt').write_text(
         'Phan Anh Khôi — UNSIGNED REVIEW PACKAGE\n'
         'This IPA is not Apple-signed and has not been installed/tested on iPhone.\n'

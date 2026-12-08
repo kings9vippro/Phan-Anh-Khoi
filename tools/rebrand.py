@@ -14,6 +14,7 @@ import zlib
 
 NAME = "Phan Anh Khôi"
 DEVELOPER = "Nhà Phát Triển Phạm Anh Khôi"
+BUNDLE_ID = "com.phamanhkhoi.music"
 
 def digest(p):
     with p.open("rb") as f:
@@ -74,6 +75,28 @@ def logo(width, height):
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width,height,8,2,0,0,0))
             + chunk(b"IDAT", zlib.compress(rows,9)) + chunk(b"IEND",b""))
 
+def launch_logo(width, height):
+    # Use the same mark as the home icon, centered on an opaque dark canvas.
+    side = min(width, height) // 3
+    png = logo(side, side)
+    # logo() emits exactly one IDAT chunk after IHDR, with filter 0.
+    length = struct.unpack_from(">I", png, 33)[0]
+    pixels = zlib.decompress(png[41:41+length])
+    x0, y0 = (width-side)//2, (height-side)//2
+    background = bytes((12,12,12))
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)
+        if y0 <= y < y0+side:
+            start = (y-y0)*(1+3*side)+1
+            rows.extend(background*x0)
+            rows.extend(pixels[start:start+3*side])
+            rows.extend(background*(width-x0-side))
+        else:
+            rows.extend(background*width)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,2,0,0,0))
+            + chunk(b"IDAT",zlib.compress(rows,9)) + chunk(b"IEND",b""))
+
 def rebrand(app):
     info_path = app / "Info.plist"
     info = plistlib.loads(info_path.read_bytes())
@@ -86,6 +109,8 @@ def rebrand(app):
     exe.chmod(exe.stat().st_mode | 0o111)
     old_hash = digest(exe)
     old_name = info.get("CFBundleDisplayName", info.get("CFBundleName"))
+    original_bundle_id = info["CFBundleIdentifier"]
+    info["CFBundleIdentifier"] = BUNDLE_ID
     info["CFBundleDisplayName"] = NAME
     info["CFBundleName"] = NAME
     # Metadata for this derivative; the existing UIKit screen does not consume it.
@@ -100,7 +125,7 @@ def rebrand(app):
     info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY, sort_keys=False))
     changed = []
     for p in sorted(app.glob("*.png")):
-        if not (p.name.startswith("AppIcon") or p.name.startswith("MilYanLogo")):
+        if not (p.name.startswith("AppIcon") or p.name.startswith("MilYanLogo") or p.name.startswith("LaunchImage-")):
             continue
         data = p.read_bytes()
         if not data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -115,9 +140,9 @@ def rebrand(app):
                 if length != 13:
                     raise ValueError(f"Invalid PNG header: {p}")
                 w,h = struct.unpack(">II", data[pos+8:pos+16])
-                if not (0 < w <= 1024 and 0 < h <= 1024):
+                if not (0 < w <= 4096 and 0 < h <= 4096 and w*h <= 4_000_000):
                     raise ValueError(f"Invalid icon dimensions: {p}")
-                p.write_bytes(logo(w,h))
+                p.write_bytes(launch_logo(w,h) if p.name.startswith("LaunchImage-") else logo(w,h))
                 changed.append({"file":p.name,"width":w,"height":h})
                 break
             pos += length+12
@@ -147,7 +172,9 @@ def rebrand(app):
     if digest(exe) != old_hash:
         raise ValueError("Executable unexpectedly changed")
     return {"original_name":old_name,"display_name":NAME,
+            "original_bundle_identifier":original_bundle_id,
             "bundle_identifier":info.get("CFBundleIdentifier"),
+            "bundle_id_runtime_verified":False,
             "minimum_ios":info.get("MinimumOSVersion"),
             "executable":exe.name,"executable_sha256":old_hash,
             "modified_images":changed,"localized_names":localized,

@@ -8,7 +8,7 @@ import unittest
 import warnings
 import zipfile
 from pathlib import Path
-from rebrand import unpack, rebrand, logo, digest, NAME, DEVELOPER
+from rebrand import unpack, rebrand, logo, digest, NAME, DEVELOPER, BUNDLE_ID, launch_logo
 from verify_rebrand import verify_png
 
 class PackagingTests(unittest.TestCase):
@@ -44,7 +44,8 @@ class PackagingTests(unittest.TestCase):
         info = plistlib.loads((app/"Info.plist").read_bytes())
         self.assertEqual(info["CFBundleDisplayName"],NAME)
         self.assertEqual(info["CustomBuildDeveloper"],DEVELOPER)
-        self.assertEqual(info["CFBundleIdentifier"],"org.example.music")
+        self.assertEqual(info["CFBundleIdentifier"],BUNDLE_ID)
+        self.assertEqual(report["original_bundle_identifier"],"org.example.music")
         self.assertEqual(digest(app/"Music"),exe_hash)
         self.assertEqual(digest(app/"Frameworks/libExample.dylib"),lib_hash)
         self.assertEqual(digest(self.archive),input_hash)
@@ -95,6 +96,9 @@ class PackagingTests(unittest.TestCase):
 
     def test_icon_dimensions_verified(self):
         with self.assertRaises(ValueError): verify_png(logo(20,20),21,20)
+
+    def test_launch_image_dimensions(self):
+        verify_png(launch_logo(120,240),120,240)
 
     def test_logo_is_deterministic(self):
         self.assertEqual(logo(40,40),logo(40,40))

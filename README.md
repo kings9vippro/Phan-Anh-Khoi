@@ -12,4 +12,8 @@ The custom-build developer metadata and bundled CustomBuildCredits.txt use **Nh√
 
 ## Regression coverage
 
-CI runs Python syntax checks, Bash syntax validation, 11 packaging unit tests and real IPA verification. The verifier rejects removed original resources and unapproved resource modifications. These checks do not execute the iOS app. The compiled app credit screen, button behavior, playback, Rust and device signing remain outside the verified scope until corresponding iOS source and signing assets are available.
+CI runs Python syntax checks, Bash syntax validation, 12 packaging unit tests and real IPA verification. The verifier rejects removed original resources and unapproved resource modifications. These checks do not execute the iOS app. The compiled app credit screen, button behavior, playback, Rust and device signing remain outside the verified scope until corresponding iOS source and signing assets are available.
+
+## Bundle identity migration
+
+The unsigned derivative now uses `com.phamanhkhoi.music`. This is a chosen identifier, not proof of Apple registration or runtime compatibility. Preserve the compiled Swift scene delegate and executable names. Original author attribution is retained. The existing sign script intentionally stops on original application-identity mismatch; source-level entitlement and service migration is required before signing or device release. Legacy launch PNGs are replaced; the compiled launch storyboard is unchanged. See docs/STATUS.md for scope.

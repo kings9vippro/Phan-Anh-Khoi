@@ -59,7 +59,9 @@ def main(original, ipa, manifest_path):
         old_info = plistlib.loads(old.read(info_path))
         require(info["CFBundleDisplayName"] == info["CFBundleName"] == "Phan Anh Khôi", "Brand name mismatch")
         require(info["CustomBuildDeveloper"] == "Nhà Phát Triển Phạm Anh Khôi", "Developer metadata mismatch")
-        for key in ("CFBundleIdentifier", "CFBundleExecutable", "MinimumOSVersion", "UIBackgroundModes"):
+        require(info["CFBundleIdentifier"] == "com.phamanhkhoi.music", "New bundle ID mismatch")
+        require(report["original_bundle_identifier"] == old_info["CFBundleIdentifier"], "Original bundle ID mismatch")
+        for key in ("CFBundleExecutable", "MinimumOSVersion", "UIBackgroundModes", "UIApplicationSceneManifest"):
             require(info.get(key)==old_info.get(key), "Changed runtime configuration: "+key)
         require(new.read(base+info["CFBundleExecutable"])==old.read(base+info["CFBundleExecutable"]), "Executable modified")
         old_members = {n for n in old.namelist() if n.startswith("Payload/") and not n.endswith("/")}
@@ -81,7 +83,7 @@ def main(original, ipa, manifest_path):
         for icon in report["modified_images"]:
             verify_png(new.read(base+icon["file"]),icon["width"],icon["height"])
         exe = new.read(base+info["CFBundleExecutable"])
-        print(json.dumps({"archive_integrity":"pass","unchanged_executable_and_frameworks":"pass","icons_verified":len(report["modified_images"]),"developer_metadata":"pass","original_credits_preserved":"pass","embedded_credit_strings":{s:exe.count(s.encode("utf-8")) for s in ("MilanVu","Minhhozhang","Credit và giấy phép")},"runtime_ui_test":"not run","runtime_rust_integration":False,"signed":False},ensure_ascii=False,indent=2))
+        print(json.dumps({"archive_integrity":"pass","unchanged_executable_and_frameworks":"pass","icons_verified":len(report["modified_images"]),"developer_metadata":"pass","bundle_id_metadata":"pass","bundle_id_runtime_verified":False,"original_credits_preserved":"pass","embedded_credit_strings":{s:exe.count(s.encode("utf-8")) for s in ("MilanVu","Minhhozhang","Credit và giấy phép")},"runtime_ui_test":"not run","runtime_rust_integration":False,"signed":False},ensure_ascii=False,indent=2))
 
 if __name__=="__main__":
     main(*sys.argv[1:])

@@ -67,8 +67,9 @@ final class PhanAnhKhoiUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", "M")).count, 0)
         attachScreenshot("Profile — original identity")
         let acknowledgments = app.buttons["settings.acknowledgments"]
-        XCTAssertTrue(acknowledgments.waitForExistence(timeout: 5))
+        // List creates offscreen rows lazily; scroll before waiting for the row to exist.
         scrollTo(acknowledgments)
+        XCTAssertTrue(acknowledgments.waitForExistence(timeout: 5))
         assertTouchTarget(acknowledgments)
         acknowledgments.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "GPL")).firstMatch.waitForExistence(timeout: 5))
@@ -106,6 +107,9 @@ final class PhanAnhKhoiUITests: XCTestCase {
         // A real generated WAV is imported through the same storage path as Files imports.
         let track = app.buttons.matching(NSPredicate(format: "label == %@", "Test Tone One")).firstMatch
         XCTAssertTrue(track.waitForExistence(timeout: 20))
+        // Rows explain and disable playback until the whole import operation is finished.
+        expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: track)
+        waitForExpectations(timeout: 20)
         track.tap()
         let mini = app.buttons["miniPlayer.open"]
         XCTAssertTrue(mini.waitForExistence(timeout: 5))
@@ -155,6 +159,18 @@ final class PhanAnhKhoiUITests: XCTestCase {
         mini.tap()
         app.buttons["player.next"].tap()
         XCTAssertTrue(app.staticTexts["Test Tone Two"].waitForExistence(timeout: 5))
+        let nextToggle = app.buttons["player.playPause"]
+        expectation(for: NSPredicate(format: "label == %@", "Pause"), evaluatedWith: nextToggle)
+        waitForExpectations(timeout: 5)
+        nextToggle.tap()
+        expectation(for: NSPredicate(format: "label == %@", "Play"), evaluatedWith: nextToggle)
+        waitForExpectations(timeout: 5)
+        // Previous restarts the current song after 3 seconds. Establish the prior-song
+        // precondition explicitly instead of relying on XCTest action latency.
+        let nextSeek = app.sliders["player.seek"]
+        scrollTo(nextSeek)
+        nextSeek.adjust(toNormalizedSliderPosition: 0)
+        XCTAssertTrue((nextSeek.value as? String ?? "").hasPrefix("0:00"))
         app.buttons["player.previous"].tap()
         XCTAssertTrue(app.staticTexts["Test Tone One"].waitForExistence(timeout: 5))
     }

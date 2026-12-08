@@ -36,13 +36,15 @@ struct LibraryView: View {
                 Section("library.songs") {
                     ForEach(player.tracks) { track in
                         TrackRow(track: track) { player.play(track) }
+                            .deleteDisabled(player.isImporting)
                             .contextMenu {
                                 Button("library.remove", systemImage: "trash", role: .destructive) { player.removeTrack(track) }
+                                    .disabled(player.isImporting)
                             }
                     }
                     .onDelete { indices in
                         let removed = indices.compactMap { index in player.tracks.indices.contains(index) ? player.tracks[index] : nil }
-                        for track in removed { player.removeTrack(track) }
+                        player.removeTracks(removed)
                     }
                 }
             }

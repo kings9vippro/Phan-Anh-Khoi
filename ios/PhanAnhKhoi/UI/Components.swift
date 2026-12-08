@@ -74,7 +74,7 @@ struct TrackRow: View {
                 SoundMark(size: 48)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(track.title).font(.body.weight(.medium)).foregroundStyle(.primary).lineLimit(2)
-                    Text(track.artist ?? NSLocalizedString("track.local", comment: "Imported local audio"))
+                    Text(player.isImporting ? NSLocalizedString("library.importing", comment: "Library operation in progress") : (track.artist ?? NSLocalizedString("track.local", comment: "Imported local audio")))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
@@ -91,6 +91,7 @@ struct TrackRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(track.title))
-        .accessibilityHint(Text("track.playHint"))
+        .accessibilityHint(Text(player.isImporting ? "library.importing" : "track.playHint"))
+        .disabled(player.isImporting)
     }
 }

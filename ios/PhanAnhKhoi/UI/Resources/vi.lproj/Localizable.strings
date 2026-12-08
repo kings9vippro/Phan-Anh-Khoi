@@ -10,7 +10,7 @@
 "library.welcome" = "Không gian âm nhạc của bạn";
 "library.subtitle" = "Tệp của bạn. Âm nhạc của bạn.";
 "library.import" = "Nhập nhạc từ Tệp";
-"library.importing" = "Đang chuẩn bị thư viện…";
+"library.importing" = "Đang cập nhật thư viện…";
 "library.empty" = "Thêm âm nhạc của bạn";
 "library.emptyHint" = "Nhập tệp âm thanh bạn sở hữu hoặc được phép phát. Không cần tài khoản.";
 "library.songs" = "Bài hát";

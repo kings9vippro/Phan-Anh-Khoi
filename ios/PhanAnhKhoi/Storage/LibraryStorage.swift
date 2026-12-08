@@ -40,12 +40,12 @@ actor LibraryStorage {
             if !recovered.tracks.isEmpty { try save(recovered) }
             return recovered
         }
+        let state: StoredLibrary
         do {
             let count = try stateURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
             guard count <= 4 * 1024 * 1024 else { throw StorageError.unreadableAudio }
-            let state = try JSONDecoder().decode(StoredLibrary.self, from: Data(contentsOf: stateURL))
+            state = try JSONDecoder().decode(StoredLibrary.self, from: Data(contentsOf: stateURL))
             for track in state.tracks { _ = try audioURL(for: track) }
-            return state
         } catch {
             // Preserve a corrupt manifest for diagnosis, and make app-owned files visible again.
             let quarantined = root.appendingPathComponent("library-corrupt-" + UUID().uuidString + ".json")
@@ -54,12 +54,22 @@ actor LibraryStorage {
             try save(recovered)
             return recovered
         }
+        // A copy can finish immediately before the process is terminated and its manifest save.
+        // Reconcile that window even when the previous manifest itself is completely valid.
+        let orphans = try recoverOwnedAudio(excluding: Set(state.tracks.map(\.filename))).tracks
+        guard !orphans.isEmpty else { return state }
+        var repaired = state
+        repaired.tracks.append(contentsOf: orphans)
+        // Do not append recovered files to an intentionally empty or curated saved queue.
+        try save(repaired)
+        return repaired
     }
 
-    private func recoverOwnedAudio() throws -> StoredLibrary {
+    private func recoverOwnedAudio(excluding filenames: Set<String> = []) throws -> StoredLibrary {
         let files = try manager.contentsOfDirectory(at: audioDirectory,
             includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey], options: [.skipsHiddenFiles])
         let recovered = try files.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { url -> Track? in
+            guard !filenames.contains(url.lastPathComponent) else { return nil }
             let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
             guard values.isRegularFile == true, values.isSymbolicLink != true else { return nil }
             let file = try? AVAudioFile(forReading: url)

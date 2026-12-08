@@ -33,6 +33,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var remoteTargets: [(MPRemoteCommand, Any)] = []
     private var resumeAfterInterruption = false
     private var lastSavedSecond = -1
+    private var removingIDs: Set<UUID> = []
 
     init(storage: LibraryStorage = LibraryStorage(), configureAudioSession: Bool = true) {
         #if DEBUG
@@ -116,7 +117,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     func play(_ track: Track) {
-        guard tracks.contains(where: { $0.id == track.id }) else { return }
+        guard !removingIDs.contains(track.id), tracks.contains(where: { $0.id == track.id }) else { return }
         if !queue.contains(where: { $0.id == track.id }) { queue.append(track) }
         load(track, autoplay: true)
     }
@@ -128,7 +129,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         else if let player {
             wantsPlayback = true
             start(player)
-        } else if let track = currentTrack ?? queue.first ?? tracks.first {
+        } else if let track = currentTrack ?? queue.first ?? tracks.first(where: { !removingIDs.contains($0.id) }) {
             load(track, autoplay: true, position: currentTrack == nil ? 0 : currentTime)
         }
     }
@@ -177,22 +178,37 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     func removeTracks(_ selection: [Track]) {
         guard !isImporting else { return }
+        let selection = selection.filter { track in tracks.contains { $0.id == track.id } }
+        guard !selection.isEmpty else { return }
         isImporting = true
         let selectedIDs = Set(selection.map(\.id))
+        let originalQueue = queue
+        removingIDs.formUnion(selectedIDs)
+        // Exclude targets before the first actor hop, including remote and queue controls.
+        queue.removeAll { selectedIDs.contains($0.id) }
         if let currentTrack, selectedIDs.contains(currentTrack.id) {
             stopCurrent()
             self.currentTrack = nil; currentTime = 0; duration = 0
-            updateNowPlaying()
         }
+        updateNowPlaying()
         Task {
-            defer { isImporting = false }
+            defer { removingIDs.subtract(selectedIDs); isImporting = false }
             var failures: [String] = []
+            var failedIDs: Set<UUID> = []
             for track in selection {
                 do {
                     try await storage.remove(track)
                     tracks.removeAll { $0.id == track.id }
                     queue.removeAll { $0.id == track.id }
-                } catch { failures.append(error.localizedDescription) }
+                } catch {
+                    failedIDs.insert(track.id)
+                    failures.append(error.localizedDescription)
+                }
+            }
+            // A failed removal stays in Library and regains its original queue position.
+            for (index, track) in originalQueue.enumerated()
+                where failedIDs.contains(track.id) && !queue.contains(where: { $0.id == track.id }) {
+                queue.insert(track, at: min(index, queue.count))
             }
             storedBytes = (try? await storage.usedBytes()) ?? storedBytes
             persist(); updateNowPlaying()
@@ -227,6 +243,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     private func load(_ track: Track, autoplay: Bool, position: Double = 0) {
+        guard !removingIDs.contains(track.id), tracks.contains(where: { $0.id == track.id }) else { return }
         resumeAfterInterruption = false
         stopCurrent()
         let thisRequest = UUID()

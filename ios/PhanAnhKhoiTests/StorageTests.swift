@@ -77,6 +77,46 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(reloaded.tracks, recovered.tracks)
     }
 
+    func testValidEmptyManifestRecoversImportCopiedBeforeProcessTermination() async throws {
+        let root = temporary.appendingPathComponent("Library")
+        let storage = LibraryStorage(root: root)
+        try await storage.save(StoredLibrary())
+        let source = try makeWAV(at: temporary.appendingPathComponent("InterruptedImport.wav"))
+        let copied = try await storage.importFile(source)
+        // Deliberately omit the PlayerStore manifest save, reproducing the termination window.
+        let recovered = try await storage.load()
+        XCTAssertEqual(recovered.tracks.count, 1)
+        XCTAssertEqual(recovered.tracks.first?.filename, copied.filename)
+        XCTAssertNotNil(recovered.tracks.first?.duration)
+        XCTAssertTrue(recovered.queueIDs.isEmpty)
+        let used = try await storage.usedBytes()
+        XCTAssertGreaterThan(used, 0)
+        let reloaded = try await storage.load()
+        XCTAssertEqual(reloaded.tracks, recovered.tracks)
+        XCTAssertTrue(reloaded.queueIDs.isEmpty)
+    }
+
+    func testOrphanReconciliationPreservesExistingIDsAndQueueIntentAndMakesDamagedFileRemovable() async throws {
+        let root = temporary.appendingPathComponent("Library")
+        let storage = LibraryStorage(root: root)
+        let source = try makeWAV(at: temporary.appendingPathComponent("Existing.wav"))
+        let existing = try await storage.importFile(source)
+        try await storage.save(StoredLibrary(tracks: [existing], queueIDs: [], currentID: existing.id, position: 0.5, appVolume: 0.5))
+        let damaged = root.appendingPathComponent("Audio/damaged-orphan.wav")
+        try Data("damaged audio".utf8).write(to: damaged)
+        let recovered = try await storage.load()
+        XCTAssertTrue(recovered.tracks.contains(existing))
+        XCTAssertTrue(recovered.queueIDs.isEmpty)
+        XCTAssertEqual(recovered.currentID, existing.id)
+        XCTAssertEqual(recovered.position, 0.5)
+        XCTAssertEqual(recovered.appVolume, 0.5)
+        let orphan = try XCTUnwrap(recovered.tracks.first { $0.filename == "damaged-orphan.wav" })
+        XCTAssertNil(orphan.duration)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: damaged.path))
+        try await storage.remove(orphan)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: damaged.path))
+    }
+
     func testTraversalFilenameRejected() throws {
         let storage = LibraryStorage(root: temporary)
         let track = Track(title: "Invalid", filename: "../outside.wav")

@@ -127,6 +127,65 @@ final class PlayerTests: XCTestCase {
         await player.flushPersistence()
     }
 
+    @MainActor
+    func testBatchRemovalDeletesAllAppCopiesAndRetainsUserSources() async throws {
+        let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
+        let player = PlayerStore(storage: storage, configureAudioSession: false)
+        await player.waitUntilReady()
+        let sources = try ["One.wav", "Two.wav"].map { try makeWAV(at: temporary.appendingPathComponent($0)) }
+        await player.importFiles(sources)
+        let imported = player.tracks
+        XCTAssertEqual(imported.count, 2)
+        player.removeTracks(imported)
+        for _ in 0..<1000 {
+            if !player.isImporting { break }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertFalse(player.isImporting)
+        XCTAssertTrue(player.tracks.isEmpty)
+        XCTAssertTrue(player.queue.isEmpty)
+        XCTAssertEqual(player.storedBytes, 0)
+        for track in imported { XCTAssertFalse(FileManager.default.fileExists(atPath: try storage.audioURL(for: track).path)) }
+        for source in sources { XCTAssertTrue(FileManager.default.fileExists(atPath: source.path)) }
+        await player.flushPersistence()
+        let saved = try await storage.load()
+        XCTAssertTrue(saved.tracks.isEmpty)
+    }
+
+    @MainActor
+    func testTrackBeingRemovedCannotBeSelectedBeforeDiskDeletionCompletes() async throws {
+        let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
+        let player = PlayerStore(storage: storage, configureAudioSession: false)
+        await player.waitUntilReady()
+        let one = try makeWAV(at: temporary.appendingPathComponent("One.wav"), seconds: 8)
+        let two = try makeWAV(at: temporary.appendingPathComponent("Two.wav"), seconds: 8)
+        await player.importFiles([one, two])
+        let retained = player.tracks[0]
+        let removing = player.tracks[1]
+        player.play(retained)
+        await player.waitForPlaybackPreparation()
+        player.removeTracks([removing])
+        // No await: removal has marked/excluded its target but its actor task has not run yet.
+        XCTAssertTrue(player.isImporting)
+        XCTAssertFalse(player.queue.contains { $0.id == removing.id })
+        player.play(removing)
+        player.playQueueItem(removing)
+        player.next()
+        XCTAssertEqual(player.currentTrack?.id, retained.id)
+        XCTAssertFalse(player.queue.contains { $0.id == removing.id })
+        // Pausing unaffected audio remains allowed while storage is busy.
+        player.pause()
+        XCTAssertFalse(player.isPlaying)
+        for _ in 0..<1000 where player.isImporting {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertFalse(player.isImporting)
+        XCTAssertFalse(player.tracks.contains { $0.id == removing.id })
+        XCTAssertEqual(player.currentTrack?.id, retained.id)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: try storage.audioURL(for: removing).path))
+        await player.flushPersistence()
+    }
+
     /// Synthesized events exercise decision logic; hardware calls/routes remain device test gates.
     @MainActor
     func testInterruptionResumesOnlyWhenPlayingAndSystemAllowsIt() async throws {

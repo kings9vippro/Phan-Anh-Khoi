@@ -1,0 +1,55 @@
+{
+  "devicesAndConfigurations": [
+    {
+      "device": {
+        "architecture": "x86_64",
+        "deviceName": "iPhone 16 Pro",
+        "modelName": "iPhone 16 Pro",
+        "osBuildNumber": "22G86",
+        "osVersion": "18.6",
+        "platform": "iOS Simulator"
+      },
+      "expectedFailures": 0,
+      "failedTests": 2,
+      "passedTests": 2,
+      "skippedTests": 0,
+      "testPlanConfiguration": {
+        "configurationId": "1",
+        "configurationName": "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription": "PhanAnhKhoi · Built with macOS 15.7.9",
+  "expectedFailures": 0,
+  "failedTests": 2,
+  "finishTime": 1796759088.435,
+  "passedTests": 2,
+  "result": "Failed",
+  "skippedTests": 0,
+  "startTime": 1796758306.24,
+  "statistics": [],
+  "testFailures": [
+    {
+      "failureText": "Test exceeded execution time allowance of 3 minutes",
+      "targetName": "PhanAnhKhoiUITests",
+      "testIdentifier": 1,
+      "testIdentifierString": "PhanAnhKhoiUITests/testEmptyLibraryTabsAndSearch()",
+      "testIdentifierURL": "test://com.apple.xcode/PhanAnhKhoi/PhanAnhKhoiUITests/PhanAnhKhoiUITests/testEmptyLibraryTabsAndSearch",
+      "testName": "testEmptyLibraryTabsAndSearch()"
+    },
+    {
+      "failureText": "XCTAssertTrue failed",
+      "targetName": "PhanAnhKhoiUITests",
+      "testIdentifier": 3,
+      "testIdentifierString": "PhanAnhKhoiUITests/testProfileHasNewIdentityAndAcknowledgments()",
+      "testIdentifierURL": "test://com.apple.xcode/PhanAnhKhoi/PhanAnhKhoiUITests/PhanAnhKhoiUITests/testProfileHasNewIdentityAndAcknowledgments",
+      "testName": "testProfileHasNewIdentityAndAcknowledgments()"
+    }
+  ],
+  "title": "Test - PhanAnhKhoi",
+  "topInsights": [],
+  "totalTestCount": 4,
+  "code_commit": "e34412a2a871d9ebe6ee36e488352505f1bf06702b99dc1c7fa761fc995d4889",
+  "ci_url": "https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48141371956",
+  "physical_iphone_verified": false
+}

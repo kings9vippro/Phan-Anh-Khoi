@@ -1,0 +1,106 @@
+name: Native iOS source build and tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+      - name: Record revision and protect original input
+        run: |
+          git rev-parse HEAD
+          echo 'b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd  MilYan.ipa' | sha256sum --check
+      - name: Verify independent source target and branding
+        run: |
+          python3 tools/generate_xcode_project.py
+          git diff --exit-code -- ios/PhanAnhKhoi.xcodeproj
+          python3 tools/verify_source_app.py
+  simulator:
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+      - name: Record Apple toolchain and revision
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          xcodebuild -version
+          xcrun simctl list devices available
+          shasum -a 256 MilYan.ipa
+      - name: Select available iPhone simulator
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, os
+          devices=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
+          phones=[d for runtime,items in devices.items() if 'iOS' in runtime for d in items if 'iPhone' in d['name'] and d['isAvailable']]
+          if not phones: raise SystemExit('No iPhone simulator is installed')
+          device=phones[0]
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('SIMULATOR_ID='+device['udid']+'\n')
+          print(device)
+          PY
+      - name: Build native Release without signing
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO build | tee build/release-build.log
+      - name: Build simulator test targets
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath build/Simulator CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build-for-testing | tee build/simulator-build.log
+      - name: Test native audio and storage in simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath build/Simulator -resultBundlePath build/PlayerTests.xcresult -only-testing:PhanAnhKhoiTests -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 120 CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES test-without-building | tee build/player-test.log
+      - name: Test visible navigation and player controls in simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath build/Simulator -resultBundlePath build/UITests.xcresult -only-testing:PhanAnhKhoiUITests -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 360 CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES test-without-building | tee build/ui-test.log
+      - name: Package only newly built unsigned app
+        run: |
+          set -euo pipefail
+          mkdir -p build/NativeUnsigned/Payload
+          cp -R build/Release/Build/Products/Release-iphoneos/PhanAnhKhoi.app build/NativeUnsigned/Payload/
+          test ! -e build/NativeUnsigned/Payload/PhanAnhKhoi.app/embedded.mobileprovision
+          python3 tools/verify_source_app.py --app build/NativeUnsigned/Payload/PhanAnhKhoi.app
+          (cd build/NativeUnsigned && ditto -c -k --keepParent Payload ../Phan-Anh-Khoi-native-unsigned.ipa)
+          unzip -tq build/Phan-Anh-Khoi-native-unsigned.ipa
+          shasum -a 256 build/Phan-Anh-Khoi-native-unsigned.ipa > build/NativeUnsigned.sha256
+      - name: Export simulator screenshots and test summary
+        if: always()
+        run: |
+          for suite in PlayerTests UITests; do
+            if [ -d "build/$suite.xcresult" ]; then
+              xcrun xcresulttool export attachments --path "build/$suite.xcresult" --output-path "build/Screenshots/$suite" || true
+              xcrun xcresulttool get test-results summary --path "build/$suite.xcresult" > "build/$suite-summary.json" || true
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Native-build-test-evidence
+          path: |
+            build/*.log
+            build/*.xcresult
+            build/Screenshots
+            build/*-summary.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phan-Anh-Khoi-native-unsigned
+          path: |
+            build/Phan-Anh-Khoi-native-unsigned.ipa
+            build/NativeUnsigned.sha256
+          if-no-files-found: error

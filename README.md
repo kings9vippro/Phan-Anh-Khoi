@@ -1,19 +1,18 @@
-# Phan Anh Khôi — IPA maintenance
+# Phan Anh Khôi
 
-The original MilYan.ipa is retained on main. This repository contains a compiled application, not its Swift/Objective-C/Rust source. The rebrand workflow extracts the application into individual files, changes the display name and loose icon/branding PNGs, preserves the executable and libraries, and emits an unsigned IPA plus an extracted tree and SHA-256 manifest. The expanded branch is an editable binary/resource tree, not recovered source code.
+An original SwiftUI iOS music app for user-imported audio from Files. No account, service login, streaming bypass, third-party SDK, legacy binary wrapper or Rust audio path is included. The new source target is `ios/PhanAnhKhoi.xcodeproj`, scheme **PhanAnhKhoi**, bundle ID `com.phamanhkhoi.player`, iOS 17+, version 1.0.0 (1).
 
-GitHub Actions: run **Inspect and rebrand IPA**. Signed export is conditional on valid Apple signing assets and compatible entitlements. For privacy, signing is enabled only in a private repository. Configure IOS_P12_BASE64, IOS_P12_PASSWORD, IOS_PROFILE_BASE64 and IOS_SIGNING_IDENTITY in Actions secrets. No credentials are stored in source.
+Open the project in Xcode 16 or later. Import an audio file from Home, Library or Search, tap a track, and use the shared mini-player/full player. Profile has local settings and acknowledgments, no dead account control. The player uses native AVAudioPlayer; its gain slider changes app audio only, independently of system volume. Imported originals stay in the sandbox, subject to a 512 MiB storage cap. They are not a disposable cache; deleting a track is an explicit user action. No network/artwork cache is needed for this local-only release.
 
-No login bypass, catalog access changes, playback performance modifications or Rust runtime integration are claimed. Those changes need the actual player implementation and permitted guest media sources. Do not delete Swift libraries based solely on their sizes; doing so can break app startup.
+```sh
+python3 tools/generate_xcode_project.py
+python3 tools/verify_source_app.py
+xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
+```
 
-## Runtime boundaries and verification
+Use an installed simulator name or UDID from `xcrun simctl list devices available`. The project generator uses Python's standard library; no dependency manager is required. Regenerate after adding Swift files. Original icon source is `tools/generate_app_icon.py`; app artwork uses native vector shapes, not the legacy IPA or a screenshot.
 
-The custom-build developer metadata and bundled CustomBuildCredits.txt use **Nhà Phát Triển Phạm Anh Khôi**, while retaining original author credits. The compiled UIKit credits screen does not read these resources and remains unchanged. `tools/verify_rebrand.py` validates the real output IPA, image CRCs, original executable/framework integrity, metadata and archive manifest. This is packaging regression testing, not iOS UI or playback testing. No Rust library is injected. Obtain the corresponding MilYan Swift/UIKit source and Xcode project before runtime changes; preserve existing working modules and upstream credits.
+[STATUS](docs/STATUS.md) separates implementation, CI, simulator and physical iPhone evidence. [Device tests](docs/DEVICE_TESTS.md) must be completed on real hardware before stability claims. Public CI builds and tests the new source, uploads unsigned outputs and test evidence only, and never imports signing assets. A private Apple signing environment, registered identity/profile and actual device tests are still required. ESign on an unconnected personal phone is not a signing environment this agent can verify.
 
-## Regression coverage
-
-CI runs Python syntax checks, Bash syntax validation, 12 packaging unit tests and real IPA verification. The verifier rejects removed original resources and unapproved resource modifications. These checks do not execute the iOS app. The compiled app credit screen, button behavior, playback, Rust and device signing remain outside the verified scope until corresponding iOS source and signing assets are available.
-
-## Bundle identity migration
-
-The unsigned derivative now uses `com.phamanhkhoi.music`. This is a chosen identifier, not proof of Apple registration or runtime compatibility. Preserve the compiled Swift scene delegate and executable names. Original author attribution is retained. The existing sign script intentionally stops on original application-identity mismatch; source-level entitlement and service migration is required before signing or device release. Legacy launch PNGs are replaced; the compiled launch storyboard is unchanged. See docs/STATUS.md for scope.
+The root GPL-3.0 LICENSE applies to new source; it is bundled in acknowledgments. [NOTICE](ios/NOTICE.md) documents the independent implementation. Historical `MilYan.ipa` remains unchanged, SHA-256 `b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd`. Its packaging tools are retained for history, not used to build this app. [Legacy status](docs/LEGACY_STATUS.md) and [Actions 48070086752](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48070086752) describe unsigned repackaging, not UI/audio runtime tests. The legacy workflow is manual input-integrity checking only.

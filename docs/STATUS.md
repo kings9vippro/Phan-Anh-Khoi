@@ -1,23 +1,81 @@
-# Phan Anh Khôi — trạng thái phát triển
+# Phan Anh Khôi — source rebuild status
 
-Căn cứ: cây main và ipa-expanded, manifest và kiểm tra binary của bản R2; không có dự án Swift/UIKit hay Rust.
+Baseline: main `fa6505b19c20d3b16f715eb097333426b4622af910cb44cea3b61237ec7194c8`.
+Branch: `source/native-music-rebuild`. Prior binary-maintenance work remains on its separate branch/PR. Historical main status is preserved in [LEGACY_STATUS.md](LEGACY_STATUS.md).
 
-| Hạng mục | Trạng thái |
-|---|---|
-| IPA gốc | Giữ nguyên |
-| Tên ngoài màn hình chính | Đã thực hiện ở metadata |
-| Bundle ID com.phamanhkhoi.music | Đã triển khai ở metadata; chưa kiểm tra runtime/đăng ký Apple |
-| 8 icon + 2 logo | Đã thay và kiểm thử đóng gói trước đây |
-| 3 ảnh launch PNG | Đã triển khai; cần kết quả CI và kiểm tra thiết bị |
-| Launch storyboard | Chưa sửa |
-| Credit nội bộ | Chưa sửa; giữ ghi công gốc |
-| Tên lớp Swift và executable | Giữ nguyên để tránh hỏng liên kết runtime |
-| Nút bấm, tab bar, mini player, settings | Chưa triển khai |
-| Âm lượng trong app, playback, cache | Chưa triển khai |
-| Rust / đo CPU RAM | Chưa triển khai |
-| Guest playback | Chưa triển khai; chỉ nguồn được phép |
-| Ký và chạy trên thiết bị | Chưa thực hiện; cần mã nguồn, identity migration và cấu hình ký |
+Statuses: **Not started**, **Implemented**, **CI verified**, **Device verified**, **Blocked**. “Implemented” means code exists, not that it has run on iOS.
 
-Binary R2 chứa 10813 lần chuỗi ASCII không phân biệt hoa thường milyan (bao gồm symbol/metadata), 4 lần minhhozhang, 1 lần com.milyan.music. Đây là thống kê byte, không phải số nhãn giao diện. Không thay thế toàn cục trong binary. `MilYan.SceneDelegate` là định danh runtime; không đổi khi chưa có mã nguồn tương ứng.
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| Phase 1: checkout/source audit | Git history, README, retained IPA, LICENSE | `git fetch origin`; `git log --all --oneline -15`; `git status --porcelain`; `rg --files -g '*.swift' -g '*.pbxproj' -g '*.rs'`; `sha256sum MilYan.ipa` | Baseline SHA above; original hash `b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd` | Implemented — clean baseline; no original Swift/Xcode/Rust source; hash unchanged (exit 0); no applicable AGENTS.md found | Build original Swift app, independent identity/assets |
+| Phase 1: legacy CI interpretation | Existing `.github/workflows/ipa.yml` | Read job 147490293406 log and run artifacts listing | [run 48070086752](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48070086752); unsigned artifact 16170449988, expanded 16171487403 | CI verified **packaging only** — 12 tests, 13 images, ZIP checks; signing/upload signed skipped. No UI/audio/device evidence | Keep legacy output out of new build |
+| Phase 1: license and rebuild decision | LICENSE, `ios/NOTICE.md` | Inspect GPL-3.0 license and actual available source/resources | Root GPL license unchanged; no verified original app source available | Implemented — new original source under repo GPL-3.0; no proprietary resource reuse or binary wrapping | Maintain license notice in acknowledgments |
+| Phase 2: SwiftUI screens/accessibility | UI workstream in progress | Xcode build + UI tests (commands recorded after integration) | Actual delegated UI agent, separate audio and independent QA agents | Not started — implementation underway | Integrate and run build/tests |
+| Phase 3: native local player | Audio/storage workstream in progress | Unit/integration/UI tests (commands recorded after integration) | Native AVAudioPlayer plan; one PlayerStore; no streaming, DSP or Rust | Not started — implementation underway | Integrate and run tests |
+| Signing / physical device | No signing assets in new target or public CI | `uname -s`; `command -v swift`; `command -v xcodebuild`; environment bindings check | Current machine Linux; no Swift/Xcode; no configured signing secrets. ESign on user's device is not connected | Blocked — signing and physical-device tests not run | Authorized private Apple signing environment and iPhone needed |
 
-Kiểm thử chấp nhận: log CI phải xác nhận; không suy diễn tốc độ, tính năng hay cài đặt từ kết quả đóng gói. Cần Xcode project/source chính xác để làm tiếp UI và playback. Không gọi unsigned IPA là bản cài đặt.
+Checkpoint P1: audit complete; rebuilding from original Swift source starts immediately. No screenshot file is attached to this turn; the named title/avatar/account-row defects are treated as the bug report, never as assets. UI, audio and independent QA are real delegated workstreams. No CPU/RAM/FPS/dropout measurements have been taken.
+
+## Checkpoints P2 and P3 — integrated implementation, before Apple CI
+
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| P1 artifact inspected | Downloaded legacy artifact ZIP outside repo | `python3 tools/verify_source_app.py --legacy-artifact /workspace/scratch/native-baseline-48070086752.zip` | ZIP SHA-256 `17c2fa454ca7c590cde92ae9fbdf19b419c5c6457f75ca6f1d4fab33ffc7043f` matches Actions digest; CRC and verification.json read | Implemented — old metadata 0.18.21 (160), unsigned, runtime not run; no permission/source inference | Use none of its resources in native target |
+| P2 identity and UI | `ios/PhanAnhKhoi/UI`, App, Resources, original icon generator, Xcode project | `python3 tools/generate_app_icon.py`; `python3 tools/generate_xcode_project.py`; `python3 tools/verify_source_app.py`; `git diff --check` | Local exit 0; case-insensitive release scan and original-resource hash exclusion pass; en/vi key parity checked | Implemented — original waveform/avatar, no account row, new 1.0.0 (1), Library/Search/Profile/Settings/Now Playing/queue/mini-player; safe-area stack, 44pt controls, Reduce Motion/Transparency | Build and execute simulator UI tests; inspect screenshots |
+| P2 Apple build attempt | Native project | `xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build` | Linux shell: `xcodebuild: command not found`, exit 127 | Blocked locally — no claim of compilation/runtime from static checks | macOS CI build and simulator |
+| P3 player/import/storage | `Audio`, `Models`, `Storage` | XCTest `PlayerTests`, `StorageTests` via xcodebuild test in native workflow | 14 authored unit/integration tests; not run locally. Original generated WAV fixtures, real AVAudioPlayer gain/seek/queue/storage assertions, synthesized interruption/route decisions | Implemented — one PlayerStore; actor file/decoder work; 512 MiB bounded imported originals; corrupt-file handling and manifest recovery; gain 0…1; no DSP/Rust/network/artwork cache | Execute Apple tests; check background/session on hardware |
+| P3 lifecycle/lockscreen | PlayerStore + App scenePhase | Synthesized event tests plus [device steps](DEVICE_TESTS.md) | Notifications/remote commands coded, active-playback-only progress timer, persistent state restored paused | Implemented — physical interruptions/routes/background not run | Actual iPhone testing |
+| QA and release isolation | `tools/verify_source_app.py`, `ios/PhanAnhKhoiUITests`, workflows | Python syntax; YAML parsing; original SHA; release boundary audit; built-bundle check via `--app` after CI build | Separate QA agent reviewed actual code; found API mismatch and recovery gap, addressed before integration | Implemented — tests are authored, not claimed passed; old workflow now manual hash/ZIP check only | Read new CI logs/results, record SHA and return status |
+
+No streaming, login, boost, DSP, hidden account control, Rust module or second audio path was added. Imported originals are user data, not an evictable cache; storage refuses new imports over cap and exposes explicit deletion. No artwork/network cache exists to grow without bound. No measured performance claims. Signing and all physical-device rows remain Blocked / not run.
+
+## First native CI checkpoint
+
+Code commit `d74b5187adc24d59e1c1982fdbe801807f7bdaa9f24e02dc9510a1210e657741`, [run 48131617784](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48131617784), job 147708994991:
+
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| Source project reproducibility | `tools/generate_xcode_project.py`, generated pbxproj | `python3 tools/generate_xcode_project.py`; `git diff --exit-code -- ios/PhanAnhKhoi.xcodeproj` | source-audit job 147708995558, run above | Blocked in first CI — exit 1: source build-file IDs included absolute checkout paths. Fixed to relative paths; a second temp-directory generation now matches byte-for-byte locally (exit 0) | Re-run CI on corrected generator |
+| Native Release compile | Original Swift source target, no IPA extraction | `xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO build` | Job step “Build native Release without signing” completed success in run above | CI verified — native compilation step passed; whole run is not green because static job failed; simulator tests still running at this checkpoint | Read simulator result and final artifact audit |
+| Queue restoration/completion fixes | PlayerStore + PlayerTests | Empty-queue restore and synthesized end/replay tests added; 16 player/storage tests + 4 UI tests now authored | Integrated after initial code commit; awaiting next CI | Implemented — empty queue preserved across relaunch, completed elapsed retained, replay position updates immediately | Test corrected integration |
+| Built localized-branding audit | `tools/verify_source_app.py` | Decode actual compiled .strings/.plist before case-insensitive scan | Independent QA negative fixtures rejected mixed-case Vietnamese binary-plist branding and DEBUG arguments (local rejection checks exit 0) | Implemented — this is static artifact checking, not UI execution | Apply to newly built Release bundle |
+
+The native workflow now triggers on PRs/main/manual only, avoiding duplicate source-branch push builds. Public artifacts remain unsigned and contain no provisioning or signing material. No Device verified milestone is claimed.
+
+## Integration follow-up: localization and test diagnostics
+
+The corrected static job passed in [run 48132308303](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48132308303): head `9d42cd506adf093c62605edfeca1e7d5372c6c45fb20968246b12e718835970e`, tested merge `5e79f1525d9e27add03ca3a036923a2accb78fd52e4c0d900fd6398fa29fc08b`; exit 0. Its Apple job was still testing when this checkpoint was written.
+
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| Audio error translations | en/vi Localizable.strings; static verifier | `python3 tools/verify_source_app.py`; Python key/placeholder comparison | 76 matching keys per language, including 14 audio/storage keys; local exit 0 | Implemented — fixed English-only fallbacks, no new legacy branding | Rebuild and run updated target |
+| Actual built resource exclusion | `tools/verify_source_app.py` | Generated standard PkgInfo allowed, copied legacy PNG rejected in checker fixtures (exit 0) | Xcode independently generates `APPL????`; exception is exactly those 8 bytes in PkgInfo, never artwork/code | Implemented — checker fixture is not a real Apple build | Apply audit to CI output |
+| Simulator test diagnostics | native workflow | `xcodebuild ... ONLY_ACTIVE_ARCH=YES build-for-testing`; separate `test-without-building -only-testing:PhanAnhKhoiTests` and `-only-testing:PhanAnhKhoiUITests`, each with explicit 60/120s test allowances and no parallel simulator clones | Full exact arguments in `.github/workflows/native-ios.yml`; separate logs/xcresult summaries | Implemented — separates compile, audio/storage and visible-UI results instead of one opaque long step | Inspect independent return statuses |
+| iPad orientation metadata | Info.plist | Release build on next CI | Supports all iPad orientations separately, resolving initial compiler validation warning | Implemented — no iPad device claim | Build validation |
+
+## Executed Apple tests and final QA correction checkpoint
+
+[Run 48134244401](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48134244401), code head `938bdf3dad09b8da0c35f030bcc634c053ca8df78611d640c262d8065212c68e`, Xcode **16.4 (16F6)**, **iPhone 16 Pro / iOS 18.6 (22G86), x86_64 SIMULATOR**. macOS 15.7.9. These are simulator identifiers, not a physical iPhone record.
+
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| P2/P3 build and source gates | Native scheme and source audit | Exact Release/build-for-testing commands in native workflow at code SHA above; `python3 tools/verify_source_app.py`; project regeneration + git diff | Job 147721808236 steps 5/6, source job 147721808799; [local commands and statuses](evidence/local-938bdf3.json) | CI verified — Release compile, simulator test compile and static source audit exit 0 | Rerun after final QA code changes |
+| P3 native player/storage | PlayerTests + StorageTests | Native workflow `test-without-building -only-testing:PhanAnhKhoiTests ...` (full flags in workflow); inspect PlayerTests.xcresult | [16/16 summary](evidence/938bdf3-PlayerTests.json); [downloaded evidence](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48134244401/artifacts/16204746014), archive CRC checked | CI verified — 16 passed, 0 failed, 0 skipped, exit 0. Includes real same-file AVAudioPlayer gain 0/0.5/1, unchanged simulator outputVolume, queue/seek/restore/corrupt import, synthesized interruption/route/completion decisions | Run four added QA regressions; physical acoustic/hardware tests remain not run |
+| P2 visible UI | PhanAnhKhoiUITests | `test-without-building -only-testing:PhanAnhKhoiUITests ... -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 120`; inspect UITests.xcresult | [actual 4-test summary](evidence/938bdf3-UITests.json) and same evidence artifact | Blocked — 1 passed (theme persistence), 3 failed, exit 65. Two tests hit the 60s execution allowance; profile test queried an offscreen lazy List row before scrolling. Whole run FAILED; no native IPA artifact generated | Keep all assertions; UI allowance 180/240s, scroll before existence query, deterministic pause/seek0 before Previous; rerun |
+| P2 visual inspection | Actual exported simulator screenshots (3 PNGs) | Download evidence ZIP, verify CRC, open exported Now Playing and light/dark Profile screenshots | Exported xcresult attachments in artifact above, inspected by root | Implemented / simulator observation only — new Phan Anh Khôi title/waveform, no M avatar/account row/yellow header, separate seek/gain controls, new version visible. This does not convert failed UI suite into a pass | Inspect corrected full UI run |
+| QA deletion and crash windows | PlayerStore, LibraryStorage, UI rows, tests | Added batch removal, immediate play/next during removal, valid-manifest orphan recovery, preserved-ID/empty-queue recovery regressions | Actual root + independent QA review; source-only checks exit 0; now **20 player/storage + 4 UI tests authored** | Implemented — central removing-ID guards and synchronous queue exclusion; busy controls explain unavailability; owned orphan/damaged files remain visible/removable without resetting saved queue intent | Execute updated Apple suite |
+
+The first two superseded PR runs were cancelled by workflow concurrency; the initial source-branch push run was explicitly cancelled for diagnostics after its known project-generator failure. No cancelled test was reclassified as a pass. Partial logs showed late simulator test-host startup. The direct browser attempt to inspect live logs could not start (browser sandbox error); no app result was inferred from it. This is a tooling observation, not a product failure.
+
+No CPU, RAM, FPS, frame-drop or acoustic dropout comparisons were made. Test-run wall time is not app performance evidence. No signing identity/profile/device storage has been inspected and no signed artifact exists. The unsigned packaging step remains gated behind the actual automated checks; a failed UI run did not produce a release.
+
+## Rerun e34412a — remaining UI test diagnosis
+
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| Native source build + all storage/audio regressions | App and 20 XCTest cases | Native workflow Release/build-for-testing; `test-without-building -only-testing:PhanAnhKhoiTests ...` | [run 48141371956](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48141371956), code `e34412a2a871d9ebe6ee36e488352505f1bf06702b99dc1c7fa761fc995d4889`; [20/20 summary](evidence/e34412a-PlayerTests.json) | CI verified — build/static gates and all 20 player/storage cases pass, 0 failures, 0 skipped | Preserve app behavior; finish remaining UI validation |
+| Visible UI rerun | Four unchanged behavior assertions plus prior corrections | `test-without-building -only-testing:PhanAnhKhoiUITests ...` with 180s default / 240s max in this run | [actual UI summary](evidence/e34412a-UITests.json); artifact 16208008857 downloaded, CRC checked; raw job log 147743624386 read | Blocked — 2 passed (full player-control flow, theme persistence), 2 failed (cold empty/search time allowance; GPL navigation check). Whole run failed, exit 65; packaging skipped | Correct test geometry and cold-case budget, rerun all |
+| Actual profile failure mechanism | UI test helper, legal notice identifier | Inspect exported AX tree: legal button y854…920 on an 874pt window, floating bar y774…826. AX called it hittable; no content scroll occurred, tap did not leave Profile | Actual failure hierarchy `3A6CABB9-7998-44F2-909C-AE7F9879AFDE.txt` in [evidence artifact](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48141371956/artifacts/16208008857) | Implemented — helper now requires whole control above floating bar/below navigation and scrolls the content container; verifies actual legal navigation + GPL notice | Run corrected UI suite, no assertion removed |
+| Cold search budget | Empty/search test only; workflow maximum | Same keyboard/text/return-navigation assertions; observed completion ~194s but 180s allowance marked run failed | Retained raw timeout in summary; screenshot/video diagnostic timing is test automation, not CPU/RAM/FPS data | Implemented — 300s allowance for cold case, 360s global maximum; other UI cases keep 180s default | Rerun and preserve genuine failure if still present |
+
+No timer/state shortcut or production fake/demo playback was introduced to satisfy UI tests. The small production addition is a stable accessibility identifier on the real GPL notice. All earlier failures and cancelled runs remain recorded. Signing, iPhone and performance gates are still not run.

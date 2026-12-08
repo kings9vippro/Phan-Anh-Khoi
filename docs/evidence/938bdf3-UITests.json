@@ -1,0 +1,69 @@
+{
+  "devicesAndConfigurations": [
+    {
+      "device": {
+        "architecture": "x86_64",
+        "deviceName": "iPhone 16 Pro",
+        "modelName": "iPhone 16 Pro",
+        "osBuildNumber": "22G86",
+        "osVersion": "18.6",
+        "platform": "iOS Simulator"
+      },
+      "expectedFailures": 0,
+      "failedTests": 3,
+      "passedTests": 1,
+      "skippedTests": 0,
+      "testPlanConfiguration": {
+        "configurationId": "1",
+        "configurationName": "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription": "PhanAnhKhoi · Built with macOS 15.7.9",
+  "expectedFailures": 0,
+  "failedTests": 3,
+  "finishTime": 1796757578.719,
+  "passedTests": 1,
+  "result": "Failed",
+  "skippedTests": 0,
+  "startTime": 1796756746.844,
+  "statistics": [],
+  "testFailures": [
+    {
+      "failureText": "Test exceeded execution time allowance of 1 minute",
+      "targetName": "PhanAnhKhoiUITests",
+      "testIdentifier": 1,
+      "testIdentifierString": "PhanAnhKhoiUITests/testEmptyLibraryTabsAndSearch()",
+      "testIdentifierURL": "test://com.apple.xcode/PhanAnhKhoi/PhanAnhKhoiUITests/PhanAnhKhoiUITests/testEmptyLibraryTabsAndSearch",
+      "testName": "testEmptyLibraryTabsAndSearch()"
+    },
+    {
+      "failureText": "Test exceeded execution time allowance of 1 minute",
+      "targetName": "PhanAnhKhoiUITests",
+      "testIdentifier": 2,
+      "testIdentifierString": "PhanAnhKhoiUITests/testFixtureMiniPlayerFullPlayerPlaybackAndAppGain()",
+      "testIdentifierURL": "test://com.apple.xcode/PhanAnhKhoi/PhanAnhKhoiUITests/PhanAnhKhoiUITests/testFixtureMiniPlayerFullPlayerPlaybackAndAppGain",
+      "testName": "testFixtureMiniPlayerFullPlayerPlaybackAndAppGain()"
+    },
+    {
+      "failureText": "XCTAssertTrue failed",
+      "targetName": "PhanAnhKhoiUITests",
+      "testIdentifier": 3,
+      "testIdentifierString": "PhanAnhKhoiUITests/testProfileHasNewIdentityAndAcknowledgments()",
+      "testIdentifierURL": "test://com.apple.xcode/PhanAnhKhoi/PhanAnhKhoiUITests/PhanAnhKhoiUITests/testProfileHasNewIdentityAndAcknowledgments",
+      "testName": "testProfileHasNewIdentityAndAcknowledgments()"
+    }
+  ],
+  "title": "Test - PhanAnhKhoi",
+  "topInsights": [
+    {
+      "category": "Common Failures",
+      "impact": "66% of failures",
+      "text": "2 runs of 2 tests failed with Test exceeded execution time allowance of 1 minute"
+    }
+  ],
+  "totalTestCount": 4,
+  "code_commit": "938bdf3dad09b8da0c35f030bcc634c053ca8df78611d640c262d8065212c68e",
+  "ci_url": "https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48134244401",
+  "physical_iphone_verified": false
+}

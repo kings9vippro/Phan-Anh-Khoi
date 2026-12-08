@@ -3,6 +3,7 @@
 import io
 import plistlib
 import stat
+import struct
 import tempfile
 import unittest
 import warnings
@@ -10,6 +11,8 @@ import zipfile
 from pathlib import Path
 from rebrand import unpack, rebrand, logo, digest, NAME, DEVELOPER, BUNDLE_ID, launch_logo
 from verify_rebrand import verify_png
+from audit_ipa import signature_summary
+from deep_inspect import dependencies
 
 class PackagingTests(unittest.TestCase):
     def setUp(self):
@@ -99,6 +102,55 @@ class PackagingTests(unittest.TestCase):
 
     def test_launch_image_dimensions(self):
         verify_png(launch_logo(120,240),120,240)
+
+    def test_signature_audit_rejects_truncated_command(self):
+        data = bytearray(32)
+        data[:4] = b"\xcf\xfa\xed\xfe"
+        struct.pack_into("<II", data, 16, 1, 8)
+        data.extend(struct.pack("<II", 0x1d, 16))
+        with self.assertRaisesRegex(ValueError, "Invalid load command size"):
+            signature_summary(data)
+
+    def test_signature_audit_rejects_truncated_blob(self):
+        data = bytearray(32)
+        data[:4] = b"\xcf\xfa\xed\xfe"
+        struct.pack_into("<II", data, 16, 1, 16)
+        data.extend(struct.pack("<IIII", 0x1d, 16, 48, 100))
+        with self.assertRaisesRegex(ValueError, "Truncated signature"):
+            signature_summary(data)
+
+    def test_signature_audit_reports_no_identity_evidence(self):
+        data = bytearray(32)
+        data[:4] = b"\xcf\xfa\xed\xfe"
+        report = signature_summary(data)
+        self.assertFalse(report["signature_present"])
+        self.assertFalse(report["cms_signature_present"])
+        self.assertFalse(report["xml_entitlements_present"])
+
+    def test_dependency_inspection_distinguishes_weak_load(self):
+        name = b"@rpath/libExample.dylib\0"
+        command = struct.pack("<IIIIII", 0x80000018, 24+len(name), 24, 0, 0, 0)+name
+        data = bytearray(32)
+        data[:4] = b"\xcf\xfa\xed\xfe"
+        struct.pack_into("<I", data, 4, 0x100000c)
+        struct.pack_into("<II", data, 16, 1, len(command))
+        result = dependencies(data+command)
+        self.assertEqual(result["dependencies"], [{"name": "@rpath/libExample.dylib", "kind": "weak"}])
+
+    def test_dependency_inspection_rejects_wrong_architecture(self):
+        data = bytearray(32)
+        data[:4] = b"\xcf\xfa\xed\xfe"
+        with self.assertRaisesRegex(ValueError, "Expected arm64"):
+            dependencies(data)
+
+    def test_dependency_inspection_rejects_invalid_string_offset(self):
+        data = bytearray(32)
+        data[:4] = b"\xcf\xfa\xed\xfe"
+        struct.pack_into("<I", data, 4, 0x100000c)
+        struct.pack_into("<II", data, 16, 1, 24)
+        data.extend(struct.pack("<IIIIII", 0xc, 24, 100, 0, 0, 0))
+        with self.assertRaisesRegex(ValueError, "Invalid dylib/rpath string offset"):
+            dependencies(data)
 
     def test_logo_is_deterministic(self):
         self.assertEqual(logo(40,40),logo(40,40))

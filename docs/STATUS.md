@@ -41,3 +41,14 @@ Code commit `d74b5187adc24d59e1c1982fdbe801807f7bdaa9f24e02dc9510a1210e657741`, 
 | Built localized-branding audit | `tools/verify_source_app.py` | Decode actual compiled .strings/.plist before case-insensitive scan | Independent QA negative fixtures rejected mixed-case Vietnamese binary-plist branding and DEBUG arguments (local rejection checks exit 0) | Implemented — this is static artifact checking, not UI execution | Apply to newly built Release bundle |
 
 The native workflow now triggers on PRs/main/manual only, avoiding duplicate source-branch push builds. Public artifacts remain unsigned and contain no provisioning or signing material. No Device verified milestone is claimed.
+
+## Integration follow-up: localization and test diagnostics
+
+The corrected static job passed in [run 48132308303](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48132308303): head `9d42cd506adf093c62605edfeca1e7d5372c6c45fb20968246b12e718835970e`, tested merge `5e79f1525d9e27add03ca3a036923a2accb78fd52e4c0d900fd6398fa29fc08b`; exit 0. Its Apple job was still testing when this checkpoint was written.
+
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| Audio error translations | en/vi Localizable.strings; static verifier | `python3 tools/verify_source_app.py`; Python key/placeholder comparison | 76 matching keys per language, including 14 audio/storage keys; local exit 0 | Implemented — fixed English-only fallbacks, no new legacy branding | Rebuild and run updated target |
+| Actual built resource exclusion | `tools/verify_source_app.py` | Generated standard PkgInfo allowed, copied legacy PNG rejected in checker fixtures (exit 0) | Xcode independently generates `APPL????`; exception is exactly those 8 bytes in PkgInfo, never artwork/code | Implemented — checker fixture is not a real Apple build | Apply audit to CI output |
+| Simulator test diagnostics | native workflow | `xcodebuild ... ONLY_ACTIVE_ARCH=YES build-for-testing`; separate `test-without-building -only-testing:PhanAnhKhoiTests` and `-only-testing:PhanAnhKhoiUITests`, each with explicit 60/120s test allowances and no parallel simulator clones | Full exact arguments in `.github/workflows/native-ios.yml`; separate logs/xcresult summaries | Implemented — separates compile, audio/storage and visible-UI results instead of one opaque long step | Inspect independent return statuses |
+| iPad orientation metadata | Info.plist | Release build on next CI | Supports all iPad orientations separately, resolving initial compiler validation warning | Implemented — no iPad device claim | Build validation |

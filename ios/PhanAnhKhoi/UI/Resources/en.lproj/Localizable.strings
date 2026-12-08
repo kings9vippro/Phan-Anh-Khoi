@@ -61,3 +61,19 @@
 "legal.loading" = "Loading license";
 "legal.unavailable" = "License could not be opened";
 "legal.sourceHint" = "The full license is also included in the source repository.";
+
+/* Local audio and storage errors */
+"audio.error.capacity" = "Import storage is full. Remove a file before importing more.";
+"audio.error.decode" = "This file could not be decoded. Try importing it again.";
+"audio.error.decodeStopped" = "Playback stopped because the file could not be decoded.";
+"audio.error.fixture" = "The UI test fixture could not be prepared. %@";
+"audio.error.invalidFilename" = "The saved file location is invalid. Import the file again.";
+"audio.error.play" = "Playback could not start. %@";
+"audio.error.prepare" = "This audio file is unavailable or damaged. Import it again. %@";
+"audio.error.remove" = "Some files could not be removed. %@";
+"audio.error.restore" = "The saved library could not be restored. Your imported files have not been deleted. %@";
+"audio.error.save" = "Library changes could not be saved. %@";
+"audio.error.unreadable" = "This file cannot be read as audio. Try another file.";
+"audio.error.unsupported" = "This audio format is unavailable. Choose an MP3, AAC, WAV, AIFF, CAF, ALAC or FLAC file.";
+"audio.imported" = "Imported audio";
+"audio.recovered" = "Recovered audio";

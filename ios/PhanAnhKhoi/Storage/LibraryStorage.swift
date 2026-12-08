@@ -137,7 +137,7 @@ enum StorageError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidFilename: return audioText("audio.error.invalidFilename", "The saved file location is invalid. Import the file again.")
-        case .capacityExceeded: return audioText("audio.error.capacity", "The 512 MB import limit is full. Remove a file before importing more.")
+        case .capacityExceeded: return audioText("audio.error.capacity", "Import storage is full. Remove a file before importing more.")
         case .unsupportedFormat: return audioText("audio.error.unsupported", "This audio format is unavailable. Choose an MP3, AAC, WAV, AIFF, CAF, ALAC or FLAC file.")
         case .unreadableAudio: return audioText("audio.error.unreadable", "This file cannot be read as audio. Try another file.")
         }

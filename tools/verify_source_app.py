@@ -38,6 +38,20 @@ def verify_source():
     # The checked-in project uses explicit source entries (not recovered binary code).
     for p in swift_files:
         require(p.name in project, f'Swift file absent from Xcode project: {p.relative_to(ROOT)}')
+    # Error messages are localized too; fallback English alone can hide missing keys.
+    localizations = {}
+    for language in ('en', 'vi'):
+        text = (APP / f'UI/Resources/{language}.lproj/Localizable.strings').read_text()
+        entries = re.findall(r'"([^"\\]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', text)
+        localizations[language] = dict(entries)
+        require(len(entries) == len(localizations[language]), 'Duplicate localization keys: '+language)
+    require(set(localizations['en']) == set(localizations['vi']), 'EN/VI localization keys differ')
+    for key, value in localizations['en'].items():
+        require(sorted(re.findall(r'%[@df]', value)) == sorted(re.findall(r'%[@df]', localizations['vi'][key])),
+                'Localization format placeholders differ: '+key)
+    for p in swift_files:
+        for key in re.findall(r'audioText\("([^"\\]+)"', p.read_text()):
+            require(key in localizations['en'], 'Missing audio localization key: '+key)
     infos = list(APP.rglob('Info.plist'))
     require(len(infos) == 1, 'Expected one application Info.plist')
     info = plistlib.loads(infos[0].read_bytes())
@@ -112,7 +126,11 @@ def verify_built_app(app):
                 f'Signing/device material in public unsigned bundle: {rel}')
         require('_CodeSignature' not in p.parts, 'Public unsigned bundle unexpectedly contains signing resources')
         data = p.read_bytes()
-        require(hashlib.sha256(data).digest() not in old_hashes, f'Built resource copied from retained IPA: {rel}')
+        # Xcode generates the standard APPL/???? package marker independently.
+        # Matching these eight metadata bytes is not reuse of app artwork or code.
+        generated_package_marker = rel == 'PkgInfo' and data == b'APPL????'
+        require(generated_package_marker or hashlib.sha256(data).digest() not in old_hashes,
+                f'Built resource copied from retained IPA: {rel}')
         require(b'PRIVATE KEY-----' not in data, f'Private key material in built bundle: {rel}')
         require(b'--uitest-fixture' not in data and b'--uitest-reset' not in data,
                 f'DEBUG UI fixture strings leaked into Release: {rel}')

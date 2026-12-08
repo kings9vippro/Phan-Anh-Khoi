@@ -1,0 +1,738 @@
+{
+  "original_name": "MilYan",
+  "display_name": "Phan Anh Khôi",
+  "bundle_identifier": "com.milyan.music",
+  "minimum_ios": "12.2",
+  "executable": "MilYan",
+  "executable_sha256": "ee4c84641bce4c41728b46738415bd2c602b4d59bf8beb48448c2745a60b9d67",
+  "modified_images": [
+    {
+      "file": "AppIcon20x20@2x.png",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "file": "AppIcon20x20@3x.png",
+      "width": 60,
+      "height": 60
+    },
+    {
+      "file": "AppIcon29x29@2x.png",
+      "width": 58,
+      "height": 58
+    },
+    {
+      "file": "AppIcon29x29@3x.png",
+      "width": 87,
+      "height": 87
+    },
+    {
+      "file": "AppIcon40x40@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    {
+      "file": "AppIcon40x40@3x.png",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "file": "AppIcon60x60@2x.png",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "file": "AppIcon60x60@3x.png",
+      "width": 180,
+      "height": 180
+    },
+    {
+      "file": "MilYanLogo@2x.png",
+      "width": 200,
+      "height": 200
+    },
+    {
+      "file": "MilYanLogo@3x.png",
+      "width": 300,
+      "height": 300
+    }
+  ],
+  "localized_names": [],
+  "runtime_modified": false,
+  "signing": "not signed",
+  "input_sha256": "b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd",
+  "original_files": [
+    {
+      "path": "Payload/MilYan.app/AppIcon20x20@2x.png",
+      "bytes": 1421,
+      "sha256": "3496c99e6e8fc9b534873b31b338e40cd3f812369c118b8b4d61553bf1bdb956"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon20x20@3x.png",
+      "bytes": 2461,
+      "sha256": "547c0f17749a8d5598c3fb00bb6aabb5241990a3c7d6750d4f9a4ebb39e2c74d"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon29x29@2x.png",
+      "bytes": 2357,
+      "sha256": "e072923c1cdfa9983235516f7d482b776d196a73f01e72c3c24f38526c770fcc"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon29x29@3x.png",
+      "bytes": 4145,
+      "sha256": "7bceb0ae0f01cdd1dec717060aec617a1abe22520e97349c8d48b99bdf7ff443"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon40x40@2x.png",
+      "bytes": 3698,
+      "sha256": "036370d3536934fff1fe167959261d4795a74ce6e79c8825bb46f8aade74cbfc"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon40x40@3x.png",
+      "bytes": 6763,
+      "sha256": "4cb6585a8fcaf3cc98821108934115e329ee63db0a79fa36515fa00de34a3699"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon60x60@2x.png",
+      "bytes": 6763,
+      "sha256": "4cb6585a8fcaf3cc98821108934115e329ee63db0a79fa36515fa00de34a3699"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon60x60@3x.png",
+      "bytes": 12840,
+      "sha256": "f247e0d5dd78602b70c56768d9290859962253f5d0a1d70be92d227a5354930e"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Black.otf",
+      "bytes": 157144,
+      "sha256": "830380984bc554bbbe8aaca8df0a3b4afd33a88831a31adcc73e7cf3c8bc9353"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Bold.otf",
+      "bytes": 158732,
+      "sha256": "16f7a5bb5f233be5c19eed7ea57d8a83d6d104b09815928ef04280e5aef3f32d"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Heavy.otf",
+      "bytes": 160344,
+      "sha256": "4ca22a9c71f3fdff31697ee7a8d42d24e2b887fd24e42f6feefb7291ab1261a8"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Light.otf",
+      "bytes": 157516,
+      "sha256": "53844e4eefb681a423375510406d2e58cee3f67a1d1b40dee3f5697f0e4cc2e2"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Medium.otf",
+      "bytes": 159456,
+      "sha256": "5933238f64a27174ebfa6a83585c76c5122b022e16086f5708e84b0d5531d5c1"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Regular.otf",
+      "bytes": 145924,
+      "sha256": "5913c983bc155cd9edc6b23d82bf44bef174d6e899f8bd3edd4d643c868f1777"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Semibold.otf",
+      "bytes": 159040,
+      "sha256": "0180ddeeb29e8376c022cf0afa3c57837a6eeade86f5a3bf7f8f1ac761bd6acd"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftARKit.dylib",
+      "bytes": 152944,
+      "sha256": "8b27cd6a311aeac9763b6884b1f546d866fb73ced45a63a703dd4ffa9f562a6c"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftAVFoundation.dylib",
+      "bytes": 389792,
+      "sha256": "0ac3f9d27838a386fc7ea7aaeaeb6d7ec502269a548d37e097c9198e0493aefd"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftAccelerate.dylib",
+      "bytes": 134960,
+      "sha256": "fc9934d7749b524854de47ec4362dbd3f7b85d5e7cdba9320af68e95a0804319"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftAssetsLibrary.dylib",
+      "bytes": 88752,
+      "sha256": "2c34ac62d78feefc49427f33aa2955b278ce463cc9d625e7f6deb4b9ae8b9c14"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCallKit.dylib",
+      "bytes": 148688,
+      "sha256": "3a805e1c90883e63d406fb92b6b94403d6c3117c34428c3f63299fbbd4a197bc"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCloudKit.dylib",
+      "bytes": 496096,
+      "sha256": "fada31cdda01d2e3f0d9a14cb417b146c7072f26dd7c0d83e162527ee06be401"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftContacts.dylib",
+      "bytes": 135184,
+      "sha256": "786adc7e57f5bac66885d14265c8d9e2968d642769575e48d4999b76c9c6db3a"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCore.dylib",
+      "bytes": 23139920,
+      "sha256": "e686edaacbe582503bb2e38af51154ba84ed264f6b325c22e3cd74080129434e"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreAudio.dylib",
+      "bytes": 179392,
+      "sha256": "c6646007843b22f0919c2a45f11dd0466db3534fccc71737fe413fc887342d16"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreData.dylib",
+      "bytes": 223440,
+      "sha256": "606900f68414ba366792fcc773d858e08946fe516c364b804af21cf47d21006b"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreFoundation.dylib",
+      "bytes": 71680,
+      "sha256": "9017b135c0bfe07db8fddca252523e6473015f3d66c4b2a3a317b47c80d0db26"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreGraphics.dylib",
+      "bytes": 484656,
+      "sha256": "8f26ca11392fd80f2fba284e56f39ea947760df48edcaf71f418ecf02c67d055"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreImage.dylib",
+      "bytes": 88128,
+      "sha256": "0f7647c012efb08eb6d587e6563dbc269b351e21b4de07bed4dae88cff1b75f5"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreLocation.dylib",
+      "bytes": 155600,
+      "sha256": "60f7bd96856b7d67a86ea4040c1d32b73628184f206333dc2db5891069174880"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreMedia.dylib",
+      "bytes": 170736,
+      "sha256": "311780899a839658d56bba8343934e528ead6af09356af9d21e4203d18b185ab"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftDarwin.dylib",
+      "bytes": 254832,
+      "sha256": "7ec764902a851378e3be01ef1a52f245f5b26fddb1502bcd8072940dda71c17d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftDispatch.dylib",
+      "bytes": 992368,
+      "sha256": "7ea767d8ca372a0f897d12f098b693a7b3b231057df2062cefb787bb870f8611"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftFoundation.dylib",
+      "bytes": 10803232,
+      "sha256": "aff0e4d9e32836e948afa71935ac1209ad968e91286a3ba8eeaf2051124e0c0b"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftGLKit.dylib",
+      "bytes": 89344,
+      "sha256": "e6184e6a9a7b03bd6bf44c8e2248ccc3ad0b565bbf9cc21d2a188516c55ec118"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftGameplayKit.dylib",
+      "bytes": 92624,
+      "sha256": "a9b206405813be244f471ec45297860358740fbafb55a90f0a19eee71a5ffc9e"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftHomeKit.dylib",
+      "bytes": 72192,
+      "sha256": "8726597cfc0ca10b2a3c73e9cc8599ad841cf3b2f3fc41a8ed64b51099320b50"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftIntents.dylib",
+      "bytes": 327088,
+      "sha256": "55344732509f3ce2017f7d8adde298805f76604cee4ee0e45be6f8b17b15c75a"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMapKit.dylib",
+      "bytes": 92064,
+      "sha256": "0b423367140a2dfe929e682941f573871da1e63677762864628a7ae6a2a846a2"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMediaPlayer.dylib",
+      "bytes": 153952,
+      "sha256": "9b863673428ab7bc4ed79800ded147ddf84ad85ebe7dec6dafc88ce5435a918c"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMetal.dylib",
+      "bytes": 149600,
+      "sha256": "6afface7b220cee23c4e06a4acc7cdd4041b6e9c885067c9a71d765558884a40"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMetalKit.dylib",
+      "bytes": 90400,
+      "sha256": "270980625bc8e9c00fd552e32a3d1924a4cda444170172a1372693702849b226"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftModelIO.dylib",
+      "bytes": 187696,
+      "sha256": "a96357a1fa8009f33b443d0817321d1f7106e00b3ddb3855e5b6885ddb88fa4d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftNaturalLanguage.dylib",
+      "bytes": 210672,
+      "sha256": "9fbf928bf9c5295b4f2c7728d39c0e808b6ad24902da8b159bb8d04171c70a9c"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftNetwork.dylib",
+      "bytes": 1223088,
+      "sha256": "7fdadf11bafc333a043847fe34aee273337d557b3447284ab249b19e8af8979d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftObjectiveC.dylib",
+      "bytes": 137536,
+      "sha256": "fcedcc5cea9e65b8e99d4677aa5d52aa81f319acaaedd5b4f4607bfe302bb5ce"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftPhotos.dylib",
+      "bytes": 89648,
+      "sha256": "feb5352430d9f795ed577fd994b3bef709239c3da290cf32099789674ecdc349"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftQuartzCore.dylib",
+      "bytes": 91344,
+      "sha256": "d46fe283c0cacdf432934432120848a66036872c422c5d6b0f5382ffebb7a359"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftSceneKit.dylib",
+      "bytes": 172656,
+      "sha256": "ea4f8751a767d1403cfa6be638d7c9f0992203ee013cd3bf549e31c059c31e4d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftSpriteKit.dylib",
+      "bytes": 111792,
+      "sha256": "54c090a7c8ea2b83ff71128f6386022b3944be6ffef020447405f5f74ecb0973"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftSwiftOnoneSupport.dylib",
+      "bytes": 1143280,
+      "sha256": "cafc6ec8c6f5c6cd69842bbf83a9db02425ba320cb1457835e493f9894f6e794"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftUIKit.dylib",
+      "bytes": 379680,
+      "sha256": "7b8abe88da9270feb2ea4cf698da7a57ca33b8c3f9cc0e2e124f2ee836180f29"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftVision.dylib",
+      "bytes": 89440,
+      "sha256": "13fe9b9ee850ec659496424c5fb9e0581a444b9053b91d3d02a9c713d5d3c918"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftWatchKit.dylib",
+      "bytes": 109408,
+      "sha256": "6eb1ade4af2398aa414620c7df7ea7cd379286c7d70d450615d3105e03613168"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftXCTest.dylib",
+      "bytes": 139968,
+      "sha256": "20f87f425f3ea24a2eaf22ea20fc176aa485b547ec960a1fcc8aa31aab2171d1"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftos.dylib",
+      "bytes": 184112,
+      "sha256": "895defc4f0655024598d0fb5ef33a2206b4bb62047d661b16650c7f30f43d5b2"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftsimd.dylib",
+      "bytes": 953984,
+      "sha256": "f545b97702f6722a79f2af8dc2b9cae5bc9124b50095772d45eae3b8335eeaf3"
+    },
+    {
+      "path": "Payload/MilYan.app/Info.plist",
+      "bytes": 4160,
+      "sha256": "1f3d1c87e3adea0ca548ad4eed48b4eee784d9a973dc7f783a533fcf4894f45b"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchImage-700-568h@2x.png",
+      "bytes": 7663,
+      "sha256": "cd2823e2a62a4d07ecca57fefe702a8fd11b276cfc4758d9a4a9d174d806a2c8"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchImage-800-667h@2x.png",
+      "bytes": 9678,
+      "sha256": "292185f1115114d62dd24f06cdc125c620cb06838f0610fb1cad3091b67d5c56"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchImage-800-Portrait-736h@3x.png",
+      "bytes": 18851,
+      "sha256": "ad3f4495a62abb9134b0353dd386e53d91fa873a760d020fd1a1d9d9d8c8d56a"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib",
+      "bytes": 2139,
+      "sha256": "7228631c7f735f95e7168b271998e1f3673ceef65b23dadcddb6094f13fae8c0"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchScreen.storyboardc/Info.plist",
+      "bytes": 258,
+      "sha256": "1f255d5cc53b531e3f29a9406a8df49a958e2bf9443d3e20bd8374f707f7d5c8"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchScreen.storyboardc/UIViewController-01J-lp-oVM.nib",
+      "bytes": 924,
+      "sha256": "54f3637f671feba5f19e82ec4f4a7fb448bb3cfc0fb180f089aa571fc8f053e2"
+    },
+    {
+      "path": "Payload/MilYan.app/MilYan",
+      "bytes": 4691104,
+      "sha256": "ee4c84641bce4c41728b46738415bd2c602b4d59bf8beb48448c2745a60b9d67"
+    },
+    {
+      "path": "Payload/MilYan.app/MilYanLogo@2x.png",
+      "bytes": 3850,
+      "sha256": "9bfa12612209896bf70718e2afead55a4831cf1643a5829e089e51dc438bdc8a"
+    },
+    {
+      "path": "Payload/MilYan.app/MilYanLogo@3x.png",
+      "bytes": 6064,
+      "sha256": "34da82ba5e1b898562680e679bbe5652fceae298dba66ce2720ada25ef408267"
+    },
+    {
+      "path": "Payload/MilYan.app/PkgInfo",
+      "bytes": 8,
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    }
+  ],
+  "output_files": [
+    {
+      "path": "Payload/MilYan.app/AppIcon20x20@2x.png",
+      "bytes": 447,
+      "sha256": "9412c6884fa05cda56c7694756f95b514e140debf96c2fc0bbea931ae3271cca"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon20x20@3x.png",
+      "bytes": 654,
+      "sha256": "02abb32bea4f6d2a980268b5149a107cd5e0dd384dc208264265739ce398165c"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon29x29@2x.png",
+      "bytes": 603,
+      "sha256": "01183edb2b73a26d9589600ffa62df2c2eb65a4a9543f7b3ab49b7e0f18a578f"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon29x29@3x.png",
+      "bytes": 882,
+      "sha256": "2a6e6a4b77a0d5975fadc35bef633c75192091f4cb7527a6d1826159a95d9793"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon40x40@2x.png",
+      "bytes": 878,
+      "sha256": "b50628942fc4c337e480a0cfce1c4e79afe76a0def2c93254d65753f0bb8ad00"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon40x40@3x.png",
+      "bytes": 1457,
+      "sha256": "72624fd4768277c7a734b6ee853720fbdf47ce8ce302c02824f6413bcec3c4ba"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon60x60@2x.png",
+      "bytes": 1457,
+      "sha256": "72624fd4768277c7a734b6ee853720fbdf47ce8ce302c02824f6413bcec3c4ba"
+    },
+    {
+      "path": "Payload/MilYan.app/AppIcon60x60@3x.png",
+      "bytes": 2657,
+      "sha256": "c01517084bac82dc68a19aea96c842e70bb9baf0133a0e9430bdfab72dc5a96d"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Black.otf",
+      "bytes": 157144,
+      "sha256": "830380984bc554bbbe8aaca8df0a3b4afd33a88831a31adcc73e7cf3c8bc9353"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Bold.otf",
+      "bytes": 158732,
+      "sha256": "16f7a5bb5f233be5c19eed7ea57d8a83d6d104b09815928ef04280e5aef3f32d"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Heavy.otf",
+      "bytes": 160344,
+      "sha256": "4ca22a9c71f3fdff31697ee7a8d42d24e2b887fd24e42f6feefb7291ab1261a8"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Light.otf",
+      "bytes": 157516,
+      "sha256": "53844e4eefb681a423375510406d2e58cee3f67a1d1b40dee3f5697f0e4cc2e2"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Medium.otf",
+      "bytes": 159456,
+      "sha256": "5933238f64a27174ebfa6a83585c76c5122b022e16086f5708e84b0d5531d5c1"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Regular.otf",
+      "bytes": 145924,
+      "sha256": "5913c983bc155cd9edc6b23d82bf44bef174d6e899f8bd3edd4d643c868f1777"
+    },
+    {
+      "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Semibold.otf",
+      "bytes": 159040,
+      "sha256": "0180ddeeb29e8376c022cf0afa3c57837a6eeade86f5a3bf7f8f1ac761bd6acd"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftARKit.dylib",
+      "bytes": 152944,
+      "sha256": "8b27cd6a311aeac9763b6884b1f546d866fb73ced45a63a703dd4ffa9f562a6c"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftAVFoundation.dylib",
+      "bytes": 389792,
+      "sha256": "0ac3f9d27838a386fc7ea7aaeaeb6d7ec502269a548d37e097c9198e0493aefd"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftAccelerate.dylib",
+      "bytes": 134960,
+      "sha256": "fc9934d7749b524854de47ec4362dbd3f7b85d5e7cdba9320af68e95a0804319"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftAssetsLibrary.dylib",
+      "bytes": 88752,
+      "sha256": "2c34ac62d78feefc49427f33aa2955b278ce463cc9d625e7f6deb4b9ae8b9c14"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCallKit.dylib",
+      "bytes": 148688,
+      "sha256": "3a805e1c90883e63d406fb92b6b94403d6c3117c34428c3f63299fbbd4a197bc"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCloudKit.dylib",
+      "bytes": 496096,
+      "sha256": "fada31cdda01d2e3f0d9a14cb417b146c7072f26dd7c0d83e162527ee06be401"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftContacts.dylib",
+      "bytes": 135184,
+      "sha256": "786adc7e57f5bac66885d14265c8d9e2968d642769575e48d4999b76c9c6db3a"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCore.dylib",
+      "bytes": 23139920,
+      "sha256": "e686edaacbe582503bb2e38af51154ba84ed264f6b325c22e3cd74080129434e"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreAudio.dylib",
+      "bytes": 179392,
+      "sha256": "c6646007843b22f0919c2a45f11dd0466db3534fccc71737fe413fc887342d16"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreData.dylib",
+      "bytes": 223440,
+      "sha256": "606900f68414ba366792fcc773d858e08946fe516c364b804af21cf47d21006b"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreFoundation.dylib",
+      "bytes": 71680,
+      "sha256": "9017b135c0bfe07db8fddca252523e6473015f3d66c4b2a3a317b47c80d0db26"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreGraphics.dylib",
+      "bytes": 484656,
+      "sha256": "8f26ca11392fd80f2fba284e56f39ea947760df48edcaf71f418ecf02c67d055"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreImage.dylib",
+      "bytes": 88128,
+      "sha256": "0f7647c012efb08eb6d587e6563dbc269b351e21b4de07bed4dae88cff1b75f5"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreLocation.dylib",
+      "bytes": 155600,
+      "sha256": "60f7bd96856b7d67a86ea4040c1d32b73628184f206333dc2db5891069174880"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftCoreMedia.dylib",
+      "bytes": 170736,
+      "sha256": "311780899a839658d56bba8343934e528ead6af09356af9d21e4203d18b185ab"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftDarwin.dylib",
+      "bytes": 254832,
+      "sha256": "7ec764902a851378e3be01ef1a52f245f5b26fddb1502bcd8072940dda71c17d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftDispatch.dylib",
+      "bytes": 992368,
+      "sha256": "7ea767d8ca372a0f897d12f098b693a7b3b231057df2062cefb787bb870f8611"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftFoundation.dylib",
+      "bytes": 10803232,
+      "sha256": "aff0e4d9e32836e948afa71935ac1209ad968e91286a3ba8eeaf2051124e0c0b"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftGLKit.dylib",
+      "bytes": 89344,
+      "sha256": "e6184e6a9a7b03bd6bf44c8e2248ccc3ad0b565bbf9cc21d2a188516c55ec118"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftGameplayKit.dylib",
+      "bytes": 92624,
+      "sha256": "a9b206405813be244f471ec45297860358740fbafb55a90f0a19eee71a5ffc9e"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftHomeKit.dylib",
+      "bytes": 72192,
+      "sha256": "8726597cfc0ca10b2a3c73e9cc8599ad841cf3b2f3fc41a8ed64b51099320b50"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftIntents.dylib",
+      "bytes": 327088,
+      "sha256": "55344732509f3ce2017f7d8adde298805f76604cee4ee0e45be6f8b17b15c75a"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMapKit.dylib",
+      "bytes": 92064,
+      "sha256": "0b423367140a2dfe929e682941f573871da1e63677762864628a7ae6a2a846a2"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMediaPlayer.dylib",
+      "bytes": 153952,
+      "sha256": "9b863673428ab7bc4ed79800ded147ddf84ad85ebe7dec6dafc88ce5435a918c"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMetal.dylib",
+      "bytes": 149600,
+      "sha256": "6afface7b220cee23c4e06a4acc7cdd4041b6e9c885067c9a71d765558884a40"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftMetalKit.dylib",
+      "bytes": 90400,
+      "sha256": "270980625bc8e9c00fd552e32a3d1924a4cda444170172a1372693702849b226"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftModelIO.dylib",
+      "bytes": 187696,
+      "sha256": "a96357a1fa8009f33b443d0817321d1f7106e00b3ddb3855e5b6885ddb88fa4d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftNaturalLanguage.dylib",
+      "bytes": 210672,
+      "sha256": "9fbf928bf9c5295b4f2c7728d39c0e808b6ad24902da8b159bb8d04171c70a9c"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftNetwork.dylib",
+      "bytes": 1223088,
+      "sha256": "7fdadf11bafc333a043847fe34aee273337d557b3447284ab249b19e8af8979d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftObjectiveC.dylib",
+      "bytes": 137536,
+      "sha256": "fcedcc5cea9e65b8e99d4677aa5d52aa81f319acaaedd5b4f4607bfe302bb5ce"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftPhotos.dylib",
+      "bytes": 89648,
+      "sha256": "feb5352430d9f795ed577fd994b3bef709239c3da290cf32099789674ecdc349"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftQuartzCore.dylib",
+      "bytes": 91344,
+      "sha256": "d46fe283c0cacdf432934432120848a66036872c422c5d6b0f5382ffebb7a359"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftSceneKit.dylib",
+      "bytes": 172656,
+      "sha256": "ea4f8751a767d1403cfa6be638d7c9f0992203ee013cd3bf549e31c059c31e4d"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftSpriteKit.dylib",
+      "bytes": 111792,
+      "sha256": "54c090a7c8ea2b83ff71128f6386022b3944be6ffef020447405f5f74ecb0973"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftSwiftOnoneSupport.dylib",
+      "bytes": 1143280,
+      "sha256": "cafc6ec8c6f5c6cd69842bbf83a9db02425ba320cb1457835e493f9894f6e794"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftUIKit.dylib",
+      "bytes": 379680,
+      "sha256": "7b8abe88da9270feb2ea4cf698da7a57ca33b8c3f9cc0e2e124f2ee836180f29"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftVision.dylib",
+      "bytes": 89440,
+      "sha256": "13fe9b9ee850ec659496424c5fb9e0581a444b9053b91d3d02a9c713d5d3c918"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftWatchKit.dylib",
+      "bytes": 109408,
+      "sha256": "6eb1ade4af2398aa414620c7df7ea7cd379286c7d70d450615d3105e03613168"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftXCTest.dylib",
+      "bytes": 139968,
+      "sha256": "20f87f425f3ea24a2eaf22ea20fc176aa485b547ec960a1fcc8aa31aab2171d1"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftos.dylib",
+      "bytes": 184112,
+      "sha256": "895defc4f0655024598d0fb5ef33a2206b4bb62047d661b16650c7f30f43d5b2"
+    },
+    {
+      "path": "Payload/MilYan.app/Frameworks/libswiftsimd.dylib",
+      "bytes": 953984,
+      "sha256": "f545b97702f6722a79f2af8dc2b9cae5bc9124b50095772d45eae3b8335eeaf3"
+    },
+    {
+      "path": "Payload/MilYan.app/Info.plist",
+      "bytes": 2306,
+      "sha256": "8b3f1321fe881fefda395f5bb92bcc7d9f93dbca1a981066ae176b91e712c74b"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchImage-700-568h@2x.png",
+      "bytes": 7663,
+      "sha256": "cd2823e2a62a4d07ecca57fefe702a8fd11b276cfc4758d9a4a9d174d806a2c8"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchImage-800-667h@2x.png",
+      "bytes": 9678,
+      "sha256": "292185f1115114d62dd24f06cdc125c620cb06838f0610fb1cad3091b67d5c56"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchImage-800-Portrait-736h@3x.png",
+      "bytes": 18851,
+      "sha256": "ad3f4495a62abb9134b0353dd386e53d91fa873a760d020fd1a1d9d9d8c8d56a"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib",
+      "bytes": 2139,
+      "sha256": "7228631c7f735f95e7168b271998e1f3673ceef65b23dadcddb6094f13fae8c0"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchScreen.storyboardc/Info.plist",
+      "bytes": 258,
+      "sha256": "1f255d5cc53b531e3f29a9406a8df49a958e2bf9443d3e20bd8374f707f7d5c8"
+    },
+    {
+      "path": "Payload/MilYan.app/LaunchScreen.storyboardc/UIViewController-01J-lp-oVM.nib",
+      "bytes": 924,
+      "sha256": "54f3637f671feba5f19e82ec4f4a7fb448bb3cfc0fb180f089aa571fc8f053e2"
+    },
+    {
+      "path": "Payload/MilYan.app/MilYan",
+      "bytes": 4691104,
+      "sha256": "ee4c84641bce4c41728b46738415bd2c602b4d59bf8beb48448c2745a60b9d67"
+    },
+    {
+      "path": "Payload/MilYan.app/MilYanLogo@2x.png",
+      "bytes": 2973,
+      "sha256": "f0724edb7a73b4d93524795639d1fc5c2fa636b1a57f4b409ad7fecae94850ac"
+    },
+    {
+      "path": "Payload/MilYan.app/MilYanLogo@3x.png",
+      "bytes": 5079,
+      "sha256": "d5e7af223a6dfda5a13bc433b63b6ec5608289fd0066db1879d57f27da979e7b"
+    },
+    {
+      "path": "Payload/MilYan.app/PkgInfo",
+      "bytes": 8,
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    }
+  ]
+}

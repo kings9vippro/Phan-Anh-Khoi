@@ -58,6 +58,8 @@
     }
   ],
   "localized_names": [],
+  "custom_build_developer": "Nhà Phát Triển Phạm Anh Khôi",
+  "credits_screen_updated": false,
   "runtime_modified": false,
   "signing": "not signed",
   "input_sha256": "b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd",
@@ -440,6 +442,11 @@
       "sha256": "c01517084bac82dc68a19aea96c842e70bb9baf0133a0e9430bdfab72dc5a96d"
     },
     {
+      "path": "Payload/MilYan.app/CustomBuildCredits.txt",
+      "bytes": 163,
+      "sha256": "ab14f01ca2ffaa4733ee56f02dbc6e072cd865376044b978d3bda8d52c5ec8f9"
+    },
+    {
       "path": "Payload/MilYan.app/Fonts/SF-Pro-Rounded-Black.otf",
       "bytes": 157144,
       "sha256": "830380984bc554bbbe8aaca8df0a3b4afd33a88831a31adcc73e7cf3c8bc9353"
@@ -681,8 +688,8 @@
     },
     {
       "path": "Payload/MilYan.app/Info.plist",
-      "bytes": 2306,
-      "sha256": "8b3f1321fe881fefda395f5bb92bcc7d9f93dbca1a981066ae176b91e712c74b"
+      "bytes": 2408,
+      "sha256": "25fad04373323398b89812d977603e6a73f4ca0794618aa056f662c514e55e18"
     },
     {
       "path": "Payload/MilYan.app/LaunchImage-700-568h@2x.png",

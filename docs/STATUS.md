@@ -55,3 +55,17 @@ Thứ tự tiếp theo khi có source Swift/UIKit và Xcode project đúng bản
 
 
 PR để review: https://github.com/kings9vippro/Phan-Anh-Khoi/pull/1 — chưa merge. Các sửa đổi hiện tại không can thiệp âm lượng iPhone vì chưa có code runtime được sửa.
+
+## Kiểm tra sâu và gói bàn giao — lượt tiếp theo 2026-12-08
+
+| Hạng mục | Tệp sửa | Lệnh/bước thử | Kết quả |
+|---|---|---|---|
+| Toàn bộ tệp và liên kết binary | `tools/deep_inspect.py` | Inventory ZIP, SHA-256 từng tệp, parse load commands arm64 của mọi Mach-O | 68 tệp ở IPA derivative, 42 Mach-O (app + 41 dylib), không có source; 30 đường dẫn `.swift` nhúng chỉ là gợi ý symbol |
+| Phân loại thư viện | `tools/deep_inspect.py` | Đọc LC_LOAD_DYLIB/LC_LOAD_WEAK_DYLIB và LC_RPATH | Phân biệt thư viện bắt buộc/weak, bundled/system/chưa xác minh runtime. App có rpath `/usr/lib/swift`, `@executable_path/Frameworks`. Không xóa thư viện; không coi weak dependency không bundled là lỗi chắc chắn |
+| ZIP bàn giao có kiểm chứng | `tools/package_release.py`, `README.md`, workflow | `python3 tools/package_release.py MilYan.ipa /workspace/Phan-Anh-Khoi-delivery-v2` | Qua ở lượt chạy đầu; đã mở ZIP đọc lại từng tệp; IPA qua verifier/audit. Bản cuối chạy tại `/workspace/Phan-Anh-Khoi-delivery`; kết quả và checksum đi cùng ZIP |
+| Regression parser | `tools/test_rebrand.py`, workflow | `python3 tools/test_rebrand.py`; `python3 -m py_compile tools/*.py`; `bash -n tools/sign.sh`; `git diff --check` | 18 test qua; thêm case weak load, kiến trúc sai, string offset sai. Cú pháp/diff qua |
+| Ký thật | Không thêm tài sản ký | `environment_status`, `uname -s`, kiểm tra có `codesign` và tên tệp tài sản ký trong workspace (không đọc nội dung) | Linux, không có codesign; environment không khai báo secret; không tìm thấy p12/pfx/mobileprovision trong phạm vi kiểm tra. Chưa có danh tính/profile/nơi lưu khóa riêng được xác minh; chưa ký |
+
+Không có source hoặc điểm tích hợp runtime mới được tìm thấy trong tệp. Không sửa binary, tên lớp runtime, âm lượng hệ thống hay hành vi playback. Giữ nguyên IPA gốc và LICENSE. Các nhãn cũ nhúng trong executable vẫn cần source để sửa an toàn.
+
+CI cho lượt bổ sung sẽ được liên kết qua PR #1 và phần bằng chứng bên dưới. CI chỉ tạo artifact **unsigned-review**, không ký hoặc tải lên tài sản ký. Đã hỏi người dùng về môi trường ký riêng, không yêu cầu gửi chứng chỉ/khóa/mật khẩu vào chat hoặc repo.

@@ -12,7 +12,7 @@ The custom-build developer metadata and bundled CustomBuildCredits.txt use **Nh√
 
 ## Regression coverage
 
-CI runs Python syntax checks, Bash syntax validation, 15 packaging unit tests and identity/launch auditing and real IPA verification. The verifier rejects removed original resources and unapproved resource modifications. These checks do not execute the iOS app. The compiled app credit screen, button behavior, playback, Rust and device signing remain outside the verified scope until corresponding iOS source and signing assets are available.
+CI runs Python syntax checks, Bash syntax validation, 18 packaging unit tests and identity/launch auditing and real IPA verification. The verifier rejects removed original resources and unapproved resource modifications. These checks do not execute the iOS app. The compiled app credit screen, button behavior, playback, Rust and device signing remain outside the verified scope until corresponding iOS source and signing assets are available.
 
 ## Bundle identity migration
 
@@ -20,3 +20,8 @@ The unsigned derivative now uses `com.phamanhkhoi.music`. This is a chosen ident
 
 
 The read-only `tools/audit_ipa.py ORIGINAL.ipa DERIVATIVE.ipa audit.json` inspects the Mach-O signature structure, launch resources and specific legacy UI string candidates. It does not validate an Apple signature or execute UIKit. The current executable contains no XML/DER entitlement or CMS slots; identity registration and service migration remain unverified. No signed ZIP or iPhone installation is claimed.
+
+
+## Verified review ZIP
+
+Run `python3 tools/package_release.py MilYan.ipa build/review` with a new output directory. This creates `Phan-Anh-Khoi-unsigned-review.zip` containing the unsigned IPA, original/output SHA-256 manifest, verification and deep dependency inventory, license, status and checksums. It verifies the IPA before packaging and reads back every ZIP member. It does not sign or test iOS behavior. `tools/deep_inspect.py` inventories every packaged file and all arm64 Mach-O dependencies without removing libraries or exposing arbitrary embedded strings.

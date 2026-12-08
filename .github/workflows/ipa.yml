@@ -8,6 +8,8 @@ on:
       - tools/verify_rebrand.py
       - tools/test_rebrand.py
       - tools/audit_ipa.py
+      - tools/deep_inspect.py
+      - tools/package_release.py
       - tools/sign.sh
       - .github/workflows/ipa.yml
   pull_request:
@@ -38,7 +40,7 @@ jobs:
       - name: Test packaging source and shell syntax
         run: |
           set -euo pipefail
-          python3 -m py_compile tools/rebrand.py tools/verify_rebrand.py tools/test_rebrand.py tools/audit_ipa.py
+          python3 -m py_compile tools/*.py
           bash -n tools/sign.sh
           python3 tools/test_rebrand.py
       - name: Inspect, extract and rebrand
@@ -67,6 +69,14 @@ jobs:
         with:
           name: Phan-Anh-Khoi-unsigned
           path: build/output/
+          if-no-files-found: error
+      - name: Build verified unsigned review ZIP
+        run: python3 tools/package_release.py MilYan.ipa build/review
+      - name: Upload unsigned review ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phan-Anh-Khoi-unsigned-review
+          path: build/review/Phan-Anh-Khoi-unsigned-review.zip
           if-no-files-found: error
       - name: Upload expanded app tree
         uses: actions/upload-artifact@v4

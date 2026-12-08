@@ -21,7 +21,7 @@ Các lệnh dưới chạy từ root repo. Đầu ra cục bộ đặt ngoài re
 | Bundle ID/launch/nhãn cũ | Thêm `tools/audit_ipa.py` | `python3 tools/audit_ipa.py MilYan.ipa /workspace/scratch/pak-baseline/unsigned.ipa /workspace/scratch/pak-baseline/audit.json` | Qua kiểm tra cấu trúc; KHÔNG xác nhận chữ ký hay tương thích Bundle ID runtime |
 | Regression | `tools/test_rebrand.py` | `python3 tools/test_rebrand.py`; `python3 -m py_compile tools/*.py`; `bash -n tools/sign.sh` | 15 test qua; thêm kiểm tra Mach-O bị cắt và thiếu bằng chứng danh tính; cú pháp qua |
 | Chặn ký công khai | `tools/sign.sh`, workflow | `CI=true bash tools/sign.sh` | Thoát 1 trước đọc khóa; workflow không chứa bước ký, secret hay upload signed. Local script không còn coi entitlement trống là `{}` hợp lệ |
-| CI đúng revision | `.github/workflows/ipa.yml` | PR event; checkout revision được chạy thay vì hardcode main | Job đóng gói chỉ có contents:read; publish-expanded là job riêng chỉ main, không chạy trong PR; chờ log CI mới bên dưới |
+| CI đúng revision | `.github/workflows/ipa.yml` | PR event; checkout revision được chạy thay vì hardcode main | Job đóng gói chỉ có contents:read; publish-expanded là job riêng chỉ main, không chạy trong PR; CI PR qua, xem run bên dưới |
 | Tài liệu và file sinh | `README.md`, `.gitignore`, tài liệu này | `git diff --check`; xem diff | Không đưa build, pycache hoặc thông tin ký lên repo |
 
 ## Kết quả audit IPA
@@ -47,6 +47,11 @@ Thứ tự tiếp theo khi có source Swift/UIKit và Xcode project đúng bản
 ## Tách trạng thái nghiệm thu
 
 - **Đã viết mã:** kiểm tra đóng gói chặt hơn, audit tĩnh, CI cho PR và chặn ký CI. Branding của baseline được xác minh lại; không tuyên bố triển khai lại UI.
-- **CI mới:** sẽ ghi run và kết quả sau khi PR chạy; baseline xanh không được dùng thay bằng chứng PR.
+- **CI mới:** [run 48071442709 — success](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48071442709), PR #1, code head `ba7a5bc25d0a2948c69d6a5f6eb4ed3df20bef8e4fcf1ec218766b6df913d818`. Đã đọc job log 147495037067: 15 test, verifier IPA thật, audit, hai upload đều qua; publish-expanded bị skip; không có bước ký. Commit tiếp theo chỉ cập nhật bằng chứng trong tài liệu.
+- **Artifact unsigned:** [ZIP 16172845795](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48071442709/artifacts/16172845795). Connector tải được; `gh run download` trong Cloud gặp 403 ở blob storage, nên tải qua URL do connector trả về bằng urllib. Đã tải 19,781,455 byte, kiểm CRC ZIP, chạy lại verifier và audit trên IPA tải xuống: qua, audit khớp CI. SHA-256 ZIP `1a8cbfc6e7091557a9b7da0f7b26aa0542ce340f769232d359065879473e2e21`. Chỉ chứa IPA unsigned, manifest, verification, audit và load commands; không phải ZIP đã ký.
+- **Kiểm tra âm tính bổ sung:** sửa camera label trở về MilYan rồi cập nhật hash manifest để tự khớp vẫn bị verifier từ chối `Unexpected metadata modification`; bỏ một ảnh khỏi manifest bị từ chối `Image inventory mismatch`. YAML parse và kiểm tra điều kiện PR/quyền đọc/không secret: qua. Các fixture giả mạo chỉ nằm trong scratch, không commit.
 - **iPhone:** chưa thử cài, chưa mở app, chưa thử UI/âm lượng/cache/playback.
 - **Giao bản ký:** chưa ký, chưa có ZIP chứa IPA đã ký để giao. Chỉ được làm trong môi trường riêng sau xác minh identity/profile/private storage và migration; phải kiểm tra chữ ký, tải được artifact và báo riêng kết quả cài đặt. Không đưa chứng chỉ, mật khẩu, profile hay artifact chứa chúng lên repo/CI công khai. IPA unsigned không phải bản cài đã kiểm chứng.
+
+
+PR để review: https://github.com/kings9vippro/Phan-Anh-Khoi/pull/1 — chưa merge. Các sửa đổi hiện tại không can thiệp âm lượng iPhone vì chưa có code runtime được sửa.

@@ -67,11 +67,11 @@ jobs:
         run: |
           set -euo pipefail
           WORK="$RUNNER_TEMP/ipa-expanded"
-          git worktree add --detach "$WORK" HEAD
           if git ls-remote --exit-code --heads origin ipa-expanded >/dev/null; then
-            git fetch origin refs/heads/ipa-expanded
-            git -C "$WORK" checkout -B ipa-expanded FETCH_HEAD
+            git fetch --no-tags origin +refs/heads/ipa-expanded:refs/remotes/origin/ipa-expanded
+            git worktree add --detach "$WORK" refs/remotes/origin/ipa-expanded
           else
+            git worktree add --detach "$WORK" HEAD
             git -C "$WORK" switch --orphan ipa-expanded
           fi
           rm -rf "$WORK/Payload"

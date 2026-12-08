@@ -61,6 +61,18 @@ def main(original, ipa, manifest_path):
         require(info["CustomBuildDeveloper"] == "Nhà Phát Triển Phạm Anh Khôi", "Developer metadata mismatch")
         require(info["CFBundleIdentifier"] == "com.phamanhkhoi.music", "New bundle ID mismatch")
         require(report["original_bundle_identifier"] == old_info["CFBundleIdentifier"], "Original bundle ID mismatch")
+        expected_info = dict(old_info)
+        expected_info.update(CFBundleIdentifier="com.phamanhkhoi.music", CFBundleDisplayName="Phan Anh Khôi",
+                             CFBundleName="Phan Anh Khôi", CustomBuildDeveloper="Nhà Phát Triển Phạm Anh Khôi")
+        camera = old_info.get("NSCameraUsageDescription")
+        if isinstance(camera, str) and camera.startswith("MilYan "):
+            expected_info["NSCameraUsageDescription"] = "Phan Anh Khôi" + camera[len("MilYan"):]
+        require(info == expected_info, "Unexpected metadata modification")
+        expected_images = {n[len(base):] for n in old.namelist() if n.startswith(base)
+                           and "/" not in n[len(base):] and n.endswith(".png")
+                           and n[len(base):].startswith(("AppIcon", "MilYanLogo", "LaunchImage-"))}
+        require({x["file"] for x in report["modified_images"]} == expected_images,
+                "Image inventory mismatch")
         for key in ("CFBundleExecutable", "MinimumOSVersion", "UIBackgroundModes", "UIApplicationSceneManifest"):
             require(info.get(key)==old_info.get(key), "Changed runtime configuration: "+key)
         require(new.read(base+info["CFBundleExecutable"])==old.read(base+info["CFBundleExecutable"]), "Executable modified")

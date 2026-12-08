@@ -1,5 +1,14 @@
 #!/bin/bash
 set -euo pipefail
+# Signing is a separately reviewed, local/private operation, never a CI step.
+if [[ -n "${CI:-}" || -n "${GITHUB_ACTIONS:-}" ]]; then
+  echo 'Signing in CI is disabled. Use a reviewed private signing environment.' >&2
+  exit 1
+fi
+if [[ "${SIGNING_REVIEWED:-}" != 'yes' ]]; then
+  echo 'Verify signing identity, profile, entitlement migration and private key storage first; then set SIGNING_REVIEWED=yes locally.' >&2
+  exit 1
+fi
 umask 077
 DIR="$(mktemp -d)"
 KC="$DIR/signing.keychain-db"
@@ -29,7 +38,7 @@ ORIG="$DIR/original"
 mkdir "$ORIG"
 unzip -q MilYan.ipa -d "$ORIG"
 ORIG_APP="$(find "$ORIG/Payload" -maxdepth 1 -type d -name '*.app' -print -quit)"
-codesign -d --entitlements :- "$ORIG_APP" > "$DIR/original-entitlements.plist" 2>/dev/null || true
+codesign -d --entitlements :- "$ORIG_APP" > "$DIR/original-entitlements.plist" 2>/dev/null
 python3 - "$APP/Info.plist" "$DIR/profile.plist" "$DIR/original-entitlements.plist" "$DIR/entitlements.plist" <<'PY'
 import sys, plistlib, pathlib, fnmatch, datetime
 info, profile = (plistlib.loads(pathlib.Path(x).read_bytes()) for x in sys.argv[1:3])
@@ -42,7 +51,9 @@ app_id=prefix+"."+info["CFBundleIdentifier"]
 if not fnmatch.fnmatchcase(app_id,allowed["application-identifier"]):
     raise SystemExit("Provisioning profile does not cover existing bundle ID")
 p=pathlib.Path(sys.argv[3])
-original=plistlib.loads(p.read_bytes()) if p.stat().st_size else {}
+if not p.stat().st_size:
+    raise SystemExit("Original entitlements absent; explicit identity review and source build required")
+original=plistlib.loads(p.read_bytes())
 out={"application-identifier":app_id}
 for k in ("com.apple.developer.team-identifier","get-task-allow"):
     if k in allowed: out[k]=allowed[k]

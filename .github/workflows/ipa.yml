@@ -7,24 +7,26 @@ on:
       - tools/rebrand.py
       - tools/verify_rebrand.py
       - tools/test_rebrand.py
+      - tools/audit_ipa.py
       - tools/sign.sh
       - .github/workflows/ipa.yml
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: ipa-rebrand
+  group: ipa-rebrand-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   rebrand:
     runs-on: macos-15
     steps:
-      - name: Checkout verified main branch
+      - name: Checkout tested revision
         uses: actions/checkout@v4
         env:
           GIT_DEFAULT_HASH: sha256
         with:
-          ref: refs/heads/main
           fetch-depth: 1
       - name: Record checked-out revision and input hash
         run: |
@@ -36,7 +38,7 @@ jobs:
       - name: Test packaging source and shell syntax
         run: |
           set -euo pipefail
-          python3 -m py_compile tools/rebrand.py tools/verify_rebrand.py tools/test_rebrand.py
+          python3 -m py_compile tools/rebrand.py tools/verify_rebrand.py tools/test_rebrand.py tools/audit_ipa.py
           bash -n tools/sign.sh
           python3 tools/test_rebrand.py
       - name: Inspect, extract and rebrand
@@ -58,6 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/verify_rebrand.py MilYan.ipa build/output/Phan-Anh-Khoi-unsigned.ipa build/output/manifest.json | tee build/output/verification.json
+      - name: Audit identity and launch resources
+        run: python3 tools/audit_ipa.py MilYan.ipa build/output/Phan-Anh-Khoi-unsigned.ipa build/output/audit.json
       - name: Upload unsigned IPA ZIP
         uses: actions/upload-artifact@v4
         with:
@@ -70,6 +74,24 @@ jobs:
           name: Phan-Anh-Khoi-expanded
           path: build/expanded/
           if-no-files-found: error
+  publish-expanded:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: rebrand
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+      - uses: actions/download-artifact@v4
+        with:
+          name: Phan-Anh-Khoi-expanded
+          path: build/expanded
+      - uses: actions/download-artifact@v4
+        with:
+          name: Phan-Anh-Khoi-unsigned
+          path: build/output
       - name: Publish expanded files to separate branch
         run: |
           set -euo pipefail
@@ -84,7 +106,7 @@ jobs:
           rm -rf "$WORK/Payload"
           cp -R build/expanded/Payload "$WORK/Payload"
           cp build/expanded/manifest.json "$WORK/manifest.json"
-          cp build/macho-load-commands.txt "$WORK/macho-load-commands.txt"
+          cp build/output/macho-load-commands.txt "$WORK/macho-load-commands.txt"
           git -C "$WORK" config user.name 'github-actions[bot]'
           git -C "$WORK" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C "$WORK" add Payload manifest.json macho-load-commands.txt
@@ -92,25 +114,3 @@ jobs:
             git -C "$WORK" commit -m 'Extract and rebrand compiled IPA resources'
             git -C "$WORK" push origin HEAD:refs/heads/ipa-expanded
           fi
-      - name: Sign with Apple identity if configured
-        if: github.event.repository.private
-        env:
-          P12: ${{ secrets.IOS_P12_BASE64 }}
-          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
-          PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
-          IDENTITY: ${{ secrets.IOS_SIGNING_IDENTITY }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$P12" || -z "$PROFILE" || -z "$IDENTITY" ]]; then
-            echo 'Apple signing assets missing; no signed IPA generated.'
-            exit 0
-          fi
-          chmod +x tools/sign.sh
-          tools/sign.sh
-      - name: Upload signed IPA ZIP
-        if: github.event.repository.private
-        uses: actions/upload-artifact@v4
-        with:
-          name: Phan-Anh-Khoi-signed
-          path: build/signed/Phan-Anh-Khoi.ipa
-          if-no-files-found: ignore

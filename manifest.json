@@ -1,7 +1,9 @@
 {
   "original_name": "MilYan",
   "display_name": "Phan Anh Khôi",
-  "bundle_identifier": "com.milyan.music",
+  "original_bundle_identifier": "com.milyan.music",
+  "bundle_identifier": "com.phamanhkhoi.music",
+  "bundle_id_runtime_verified": false,
   "minimum_ios": "12.2",
   "executable": "MilYan",
   "executable_sha256": "ee4c84641bce4c41728b46738415bd2c602b4d59bf8beb48448c2745a60b9d67",
@@ -45,6 +47,21 @@
       "file": "AppIcon60x60@3x.png",
       "width": 180,
       "height": 180
+    },
+    {
+      "file": "LaunchImage-700-568h@2x.png",
+      "width": 640,
+      "height": 1136
+    },
+    {
+      "file": "LaunchImage-800-667h@2x.png",
+      "width": 750,
+      "height": 1334
+    },
+    {
+      "file": "LaunchImage-800-Portrait-736h@3x.png",
+      "width": 1242,
+      "height": 2208
     },
     {
       "file": "MilYanLogo@2x.png",
@@ -688,23 +705,23 @@
     },
     {
       "path": "Payload/MilYan.app/Info.plist",
-      "bytes": 2408,
-      "sha256": "25fad04373323398b89812d977603e6a73f4ca0794618aa056f662c514e55e18"
+      "bytes": 2413,
+      "sha256": "af7a6d6e29deb1e13b3cf5bea53d09a38a8fc8fbaae6e9bb1d6e53785bd945d0"
     },
     {
       "path": "Payload/MilYan.app/LaunchImage-700-568h@2x.png",
-      "bytes": 7663,
-      "sha256": "cd2823e2a62a4d07ecca57fefe702a8fd11b276cfc4758d9a4a9d174d806a2c8"
+      "bytes": 7221,
+      "sha256": "3969781c93d8a46e6ef2f86005ac675153d6f62c7d62d184196776c509e29972"
     },
     {
       "path": "Payload/MilYan.app/LaunchImage-800-667h@2x.png",
-      "bytes": 9678,
-      "sha256": "292185f1115114d62dd24f06cdc125c620cb06838f0610fb1cad3091b67d5c56"
+      "bytes": 9257,
+      "sha256": "1c7494e1b4d97de6f9c6707c42330dca4086edd71c2417a856f2d4c23af9cf44"
     },
     {
       "path": "Payload/MilYan.app/LaunchImage-800-Portrait-736h@3x.png",
-      "bytes": 18851,
-      "sha256": "ad3f4495a62abb9134b0353dd386e53d91fa873a760d020fd1a1d9d9d8c8d56a"
+      "bytes": 18525,
+      "sha256": "f02123e4fc29d1952b5702b4aeb7bb6cb1b576f47bb64a12ff7d0aa55f76ae50"
     },
     {
       "path": "Payload/MilYan.app/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib",

@@ -52,7 +52,7 @@ for name, directory, product_type in (
     sources=[]
     for p in sorted((IOS/directory).rglob('*.swift')):
         ref=file(str(p.relative_to(IOS))); refs.append(ref)
-        sources.append(add(name+str(p),'PBXBuildFile',fileRef=ref))
+        sources.append(add(name+str(p.relative_to(IOS)),'PBXBuildFile',fileRef=ref))
     resources=[]
     if name=='PhanAnhKhoi':
         for path,kind in [('PhanAnhKhoi/Resources/Assets.xcassets','folder.assetcatalog'),('PhanAnhKhoi/Resources/License.txt','text')]:

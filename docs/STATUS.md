@@ -28,3 +28,16 @@ Checkpoint P1: audit complete; rebuilding from original Swift source starts imme
 | QA and release isolation | `tools/verify_source_app.py`, `ios/PhanAnhKhoiUITests`, workflows | Python syntax; YAML parsing; original SHA; release boundary audit; built-bundle check via `--app` after CI build | Separate QA agent reviewed actual code; found API mismatch and recovery gap, addressed before integration | Implemented — tests are authored, not claimed passed; old workflow now manual hash/ZIP check only | Read new CI logs/results, record SHA and return status |
 
 No streaming, login, boost, DSP, hidden account control, Rust module or second audio path was added. Imported originals are user data, not an evictable cache; storage refuses new imports over cap and exposes explicit deletion. No artwork/network cache exists to grow without bound. No measured performance claims. Signing and all physical-device rows remain Blocked / not run.
+
+## First native CI checkpoint
+
+Code commit `d74b5187adc24d59e1c1982fdbe801807f7bdaa9f24e02dc9510a1210e657741`, [run 48131617784](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48131617784), job 147708994991:
+
+| milestone | code/files | exact validation command or device steps | evidence/link | result | next action |
+|---|---|---|---|---|---|
+| Source project reproducibility | `tools/generate_xcode_project.py`, generated pbxproj | `python3 tools/generate_xcode_project.py`; `git diff --exit-code -- ios/PhanAnhKhoi.xcodeproj` | source-audit job 147708995558, run above | Blocked in first CI — exit 1: source build-file IDs included absolute checkout paths. Fixed to relative paths; a second temp-directory generation now matches byte-for-byte locally (exit 0) | Re-run CI on corrected generator |
+| Native Release compile | Original Swift source target, no IPA extraction | `xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO build` | Job step “Build native Release without signing” completed success in run above | CI verified — native compilation step passed; whole run is not green because static job failed; simulator tests still running at this checkpoint | Read simulator result and final artifact audit |
+| Queue restoration/completion fixes | PlayerStore + PlayerTests | Empty-queue restore and synthesized end/replay tests added; 16 player/storage tests + 4 UI tests now authored | Integrated after initial code commit; awaiting next CI | Implemented — empty queue preserved across relaunch, completed elapsed retained, replay position updates immediately | Test corrected integration |
+| Built localized-branding audit | `tools/verify_source_app.py` | Decode actual compiled .strings/.plist before case-insensitive scan | Independent QA negative fixtures rejected mixed-case Vietnamese binary-plist branding and DEBUG arguments (local rejection checks exit 0) | Implemented — this is static artifact checking, not UI execution | Apply to newly built Release bundle |
+
+The native workflow now triggers on PRs/main/manual only, avoiding duplicate source-branch push builds. Public artifacts remain unsigned and contain no provisioning or signing material. No Device verified milestone is claimed.

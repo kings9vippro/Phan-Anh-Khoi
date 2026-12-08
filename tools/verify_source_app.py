@@ -116,8 +116,19 @@ def verify_built_app(app):
         require(b'PRIVATE KEY-----' not in data, f'Private key material in built bundle: {rel}')
         require(b'--uitest-fixture' not in data and b'--uitest-reset' not in data,
                 f'DEBUG UI fixture strings leaked into Release: {rel}')
-        # Raw bytes also cover compiled symbols, binary plists and localized strings.
-        if re.search(rb'milyan|com\.milyan|0\.18\.21', data, re.I):
+        # Decode binary property lists/UTF-16 strings too: Vietnamese localization values
+        # can store ASCII brand letters interleaved with NULs in a binary plist.
+        searchable = data
+        if p.suffix.lower() in {'.plist', '.strings'}:
+            try:
+                searchable += json.dumps(plistlib.loads(data), ensure_ascii=False).encode('utf-8')
+            except (plistlib.InvalidFileException, ValueError):
+                for encoding in ('utf-8', 'utf-16'):
+                    try:
+                        searchable += data.decode(encoding).encode('utf-8')
+                    except UnicodeError:
+                        pass
+        if re.search(rb'milyan|com\.milyan|0\.18\.21', searchable, re.I):
             if 'acknowledg' in p.stem.lower() or 'license' in p.stem.lower():
                 legal_mentions.append(rel)
             else:

@@ -11,7 +11,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/App/PhanAnhKhoiApp.swift";
 sourceTree = "<group>";
 };
-998C8ABC6567C901A8383CD4 = {
+68D093E9D77D7E799A7E7544 = {
 isa = "PBXBuildFile";
 fileRef = "A026FD58DF395D956E5599A1";
 };
@@ -21,7 +21,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/Audio/AudioLoader.swift";
 sourceTree = "<group>";
 };
-F8BF2AC236C8B76E852E4E5F = {
+7ABC95C37FBE1B9BD3EDA25E = {
 isa = "PBXBuildFile";
 fileRef = "07FBE327D9D45A1ACF0F48BE";
 };
@@ -31,7 +31,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/Audio/AudioLocalization.swift";
 sourceTree = "<group>";
 };
-6B107742C7F46F4B7D5A564F = {
+B6B0CD2D63E04C05BF926689 = {
 isa = "PBXBuildFile";
 fileRef = "63338E3BAAB4B3CB2B36D6CA";
 };
@@ -41,7 +41,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/Audio/DebugAudioFixtures.swift";
 sourceTree = "<group>";
 };
-53970AB8676674CEC658B1EE = {
+3981A2A774F16148CDB86635 = {
 isa = "PBXBuildFile";
 fileRef = "0155B79D621CE9649A6D25B0";
 };
@@ -51,7 +51,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/Audio/PlayerStore.swift";
 sourceTree = "<group>";
 };
-BDE9C308C661CF1129961897 = {
+1658F26EF024BE81604CCCA5 = {
 isa = "PBXBuildFile";
 fileRef = "ECBB10C41CDD7163F3AA7732";
 };
@@ -61,7 +61,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/Models/Track.swift";
 sourceTree = "<group>";
 };
-8054A9F30BED8366BBC8D6DF = {
+7ACFAA8E36023F9708B4A3F6 = {
 isa = "PBXBuildFile";
 fileRef = "6F79170ECC51171656A3DE1F";
 };
@@ -71,7 +71,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/Storage/LibraryStorage.swift";
 sourceTree = "<group>";
 };
-889E4267328A369220A8E1BD = {
+8C34B557097C88800A56FDF3 = {
 isa = "PBXBuildFile";
 fileRef = "5CD8D85283AC0D45EEF54ABB";
 };
@@ -81,7 +81,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/UI/Components.swift";
 sourceTree = "<group>";
 };
-FF7303688EE315BD7430223E = {
+518019907B45A4D12CD0B1D4 = {
 isa = "PBXBuildFile";
 fileRef = "817E33863CB0081B7C799CB2";
 };
@@ -91,7 +91,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/UI/LibraryView.swift";
 sourceTree = "<group>";
 };
-3000C8763B20CE73CA0BFEAB = {
+FBC35483A11213BF7A035C43 = {
 isa = "PBXBuildFile";
 fileRef = "3A53FCE047A1413B8B93192B";
 };
@@ -101,7 +101,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/UI/NowPlayingView.swift";
 sourceTree = "<group>";
 };
-60660F271C59CED2DEF354FB = {
+7E97A966F07C162BD7A689FE = {
 isa = "PBXBuildFile";
 fileRef = "90E8E35746A30AC3172B9F9C";
 };
@@ -111,7 +111,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/UI/ProfileView.swift";
 sourceTree = "<group>";
 };
-5F577B1B3DC882CD8EEDDDFF = {
+8201A4FB7324CAC260AA9521 = {
 isa = "PBXBuildFile";
 fileRef = "6C2451F44FAD23BE9AA7CE28";
 };
@@ -121,7 +121,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoi/UI/RootView.swift";
 sourceTree = "<group>";
 };
-C5791146D347C463C5DD47FD = {
+9E0FEF1C47F2BD5E6A5A00B6 = {
 isa = "PBXBuildFile";
 fileRef = "D7C6952345464F90DBFC4AE9";
 };
@@ -172,7 +172,7 @@ fileRef = "62BC7CACC929F0E9AB9787B7";
 928B1FEC60931246731D933F = {
 isa = "PBXSourcesBuildPhase";
 buildActionMask = "2147483647";
-files = ("998C8ABC6567C901A8383CD4","F8BF2AC236C8B76E852E4E5F","6B107742C7F46F4B7D5A564F","53970AB8676674CEC658B1EE","BDE9C308C661CF1129961897","8054A9F30BED8366BBC8D6DF","889E4267328A369220A8E1BD","FF7303688EE315BD7430223E","3000C8763B20CE73CA0BFEAB","60660F271C59CED2DEF354FB","5F577B1B3DC882CD8EEDDDFF","C5791146D347C463C5DD47FD");
+files = ("68D093E9D77D7E799A7E7544","7ABC95C37FBE1B9BD3EDA25E","B6B0CD2D63E04C05BF926689","3981A2A774F16148CDB86635","1658F26EF024BE81604CCCA5","7ACFAA8E36023F9708B4A3F6","8C34B557097C88800A56FDF3","518019907B45A4D12CD0B1D4","FBC35483A11213BF7A035C43","7E97A966F07C162BD7A689FE","8201A4FB7324CAC260AA9521","9E0FEF1C47F2BD5E6A5A00B6");
 runOnlyForDeploymentPostprocessing = "0";
 };
 2AB101B67E0E1055BCDEBA00 = {
@@ -265,7 +265,7 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoiTests/PlayerTests.swift";
 sourceTree = "<group>";
 };
-68BDDDB938E1DCB0B2196E34 = {
+7A14F834B8573C79C51CDE23 = {
 isa = "PBXBuildFile";
 fileRef = "D0D70C64561C7B2EC5F1269A";
 };
@@ -275,14 +275,14 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoiTests/StorageTests.swift";
 sourceTree = "<group>";
 };
-AACCFBF4A6850E1A40015D32 = {
+5620C5F9FC77E4D48E654E2F = {
 isa = "PBXBuildFile";
 fileRef = "FBBCB5BCCC826C1713CB332B";
 };
 55DAA62F03BC4EFA10204E5E = {
 isa = "PBXSourcesBuildPhase";
 buildActionMask = "2147483647";
-files = ("68BDDDB938E1DCB0B2196E34","AACCFBF4A6850E1A40015D32");
+files = ("7A14F834B8573C79C51CDE23","5620C5F9FC77E4D48E654E2F");
 runOnlyForDeploymentPostprocessing = "0";
 };
 4B663B8C2A026BF228A8B573 = {
@@ -385,14 +385,14 @@ lastKnownFileType = "sourcecode.swift";
 path = "PhanAnhKhoiUITests/PhanAnhKhoiUITests.swift";
 sourceTree = "<group>";
 };
-DF9DF98F7885B0BB94E58CE9 = {
+945F228FCC0780A307243404 = {
 isa = "PBXBuildFile";
 fileRef = "17B32088F27829209E15EE29";
 };
 8D6EC4A745E30E7EC4E6A4C6 = {
 isa = "PBXSourcesBuildPhase";
 buildActionMask = "2147483647";
-files = ("DF9DF98F7885B0BB94E58CE9");
+files = ("945F228FCC0780A307243404");
 runOnlyForDeploymentPostprocessing = "0";
 };
 2CF5C1B657229B8D2F9C43F9 = {

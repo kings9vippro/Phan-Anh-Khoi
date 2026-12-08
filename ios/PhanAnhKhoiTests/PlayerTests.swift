@@ -69,6 +69,21 @@ final class PlayerTests: XCTestCase {
     }
 
     @MainActor
+    func testRestorePreservesAnIntentionallyEmptyQueue() async throws {
+        let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
+        let source = try makeWAV(at: temporary.appendingPathComponent("Track.wav"))
+        let track = try await storage.importFile(source)
+        try await storage.save(StoredLibrary(tracks: [track], queueIDs: [], currentID: nil, position: 0, appVolume: 1))
+        let player = PlayerStore(storage: storage, configureAudioSession: false)
+        await player.waitUntilReady()
+        XCTAssertEqual(player.tracks, [track])
+        XCTAssertTrue(player.queue.isEmpty)
+        XCTAssertNil(player.currentTrack)
+        XCTAssertFalse(player.isPlaying)
+        await player.flushPersistence()
+    }
+
+    @MainActor
     func testQueueRemovalDoesNotDeleteImportedFile() async throws {
         let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
         let source = try makeWAV(at: temporary.appendingPathComponent("Track.wav"))
@@ -146,6 +161,21 @@ final class PlayerTests: XCTestCase {
         player.handleRouteChange(.newDeviceAvailable)
         XCTAssertFalse(player.isPlaying)
         await player.flushPersistence()
+    }
+
+    @MainActor
+    func testEndOfQueueRetainsCompletedPositionAndReplayRestartsCleanly() async throws {
+        let player = try await preparedPlayer()
+        player.handlePlaybackCompletion(successfully: true)
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertEqual(player.currentTime, player.duration, accuracy: 0.01)
+        XCTAssertEqual(player.currentTrack?.id, player.queue.first?.id)
+        player.togglePlayback()
+        XCTAssertTrue(player.isPlaying)
+        XCTAssertLessThan(player.currentTime, 0.5)
+        player.pause()
+        await player.flushPersistence()
+        // Completion is synthesized here; a physical natural-completion test remains required.
     }
 
     @MainActor

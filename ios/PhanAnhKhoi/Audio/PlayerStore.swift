@@ -87,7 +87,6 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
             let saved = try await storage.load()
             tracks = saved.tracks
             queue = saved.queueIDs.compactMap { id in tracks.first { $0.id == id } }
-            if queue.isEmpty { queue = tracks }
             appVolume = Self.clampedVolume(saved.appVolume)
             storedBytes = try await storage.usedBytes()
             if let id = saved.currentID, let track = tracks.first(where: { $0.id == id }) {
@@ -270,6 +269,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
             }
             if decoded.currentTime >= decoded.duration { decoded.currentTime = 0 }
             guard decoded.play() else { throw StorageError.unreadableAudio }
+            currentTime = decoded.currentTime
             wantsPlayback = true; isPlaying = true
             startTimer()
             updateNowPlaying()
@@ -420,14 +420,30 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         ]
     }
 
+    /// Shared completion logic is also exercised with a prepared real player in tests.
+    /// Synthesizing this event does not replace a physical uninterrupted-playback test.
+    func handlePlaybackCompletion(successfully flag: Bool) {
+        guard currentTrack != nil else { return }
+        currentTime = duration
+        if !flag {
+            errorMessage = audioText("audio.error.decodeStopped", "Playback stopped because the file could not be decoded.")
+            pause()
+            return
+        }
+        let index = currentTrack.flatMap { current in queue.firstIndex { $0.id == current.id } }
+        if let index, index + 1 < queue.count { next() }
+        else {
+            pause()
+            // AVAudioPlayer may reset its own clock at end; retain the completed UI position.
+            currentTime = duration
+            persist(); updateNowPlaying()
+        }
+    }
+
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor [weak self] in
             guard let self, self.player === player else { return }
-            currentTime = duration
-            if !flag { errorMessage = audioText("audio.error.decodeStopped", "Playback stopped because the file could not be decoded."); pause(); return }
-            let index = currentTrack.flatMap { current in queue.firstIndex { $0.id == current.id } }
-            if let index, index + 1 < queue.count { next() }
-            else { pause(); currentTime = duration; persist(); updateNowPlaying() }
+            handlePlaybackCompletion(successfully: flag)
         }
     }
 

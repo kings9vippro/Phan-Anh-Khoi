@@ -1,0 +1,554 @@
+// !$*UTF8*$!
+{
+archiveVersion = "1";
+classes = {
+};
+objectVersion = "56";
+objects = {
+A026FD58DF395D956E5599A1 = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/App/PhanAnhKhoiApp.swift";
+sourceTree = "<group>";
+};
+998C8ABC6567C901A8383CD4 = {
+isa = "PBXBuildFile";
+fileRef = "A026FD58DF395D956E5599A1";
+};
+07FBE327D9D45A1ACF0F48BE = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/Audio/AudioLoader.swift";
+sourceTree = "<group>";
+};
+F8BF2AC236C8B76E852E4E5F = {
+isa = "PBXBuildFile";
+fileRef = "07FBE327D9D45A1ACF0F48BE";
+};
+63338E3BAAB4B3CB2B36D6CA = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/Audio/AudioLocalization.swift";
+sourceTree = "<group>";
+};
+6B107742C7F46F4B7D5A564F = {
+isa = "PBXBuildFile";
+fileRef = "63338E3BAAB4B3CB2B36D6CA";
+};
+0155B79D621CE9649A6D25B0 = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/Audio/DebugAudioFixtures.swift";
+sourceTree = "<group>";
+};
+53970AB8676674CEC658B1EE = {
+isa = "PBXBuildFile";
+fileRef = "0155B79D621CE9649A6D25B0";
+};
+ECBB10C41CDD7163F3AA7732 = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/Audio/PlayerStore.swift";
+sourceTree = "<group>";
+};
+BDE9C308C661CF1129961897 = {
+isa = "PBXBuildFile";
+fileRef = "ECBB10C41CDD7163F3AA7732";
+};
+6F79170ECC51171656A3DE1F = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/Models/Track.swift";
+sourceTree = "<group>";
+};
+8054A9F30BED8366BBC8D6DF = {
+isa = "PBXBuildFile";
+fileRef = "6F79170ECC51171656A3DE1F";
+};
+5CD8D85283AC0D45EEF54ABB = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/Storage/LibraryStorage.swift";
+sourceTree = "<group>";
+};
+889E4267328A369220A8E1BD = {
+isa = "PBXBuildFile";
+fileRef = "5CD8D85283AC0D45EEF54ABB";
+};
+817E33863CB0081B7C799CB2 = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/UI/Components.swift";
+sourceTree = "<group>";
+};
+FF7303688EE315BD7430223E = {
+isa = "PBXBuildFile";
+fileRef = "817E33863CB0081B7C799CB2";
+};
+3A53FCE047A1413B8B93192B = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/UI/LibraryView.swift";
+sourceTree = "<group>";
+};
+3000C8763B20CE73CA0BFEAB = {
+isa = "PBXBuildFile";
+fileRef = "3A53FCE047A1413B8B93192B";
+};
+90E8E35746A30AC3172B9F9C = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/UI/NowPlayingView.swift";
+sourceTree = "<group>";
+};
+60660F271C59CED2DEF354FB = {
+isa = "PBXBuildFile";
+fileRef = "90E8E35746A30AC3172B9F9C";
+};
+6C2451F44FAD23BE9AA7CE28 = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/UI/ProfileView.swift";
+sourceTree = "<group>";
+};
+5F577B1B3DC882CD8EEDDDFF = {
+isa = "PBXBuildFile";
+fileRef = "6C2451F44FAD23BE9AA7CE28";
+};
+D7C6952345464F90DBFC4AE9 = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoi/UI/RootView.swift";
+sourceTree = "<group>";
+};
+C5791146D347C463C5DD47FD = {
+isa = "PBXBuildFile";
+fileRef = "D7C6952345464F90DBFC4AE9";
+};
+333D259A0F4ED07910280AB0 = {
+isa = "PBXFileReference";
+lastKnownFileType = "folder.assetcatalog";
+path = "PhanAnhKhoi/Resources/Assets.xcassets";
+sourceTree = "<group>";
+};
+2B324593BD6E66C9B0752E63 = {
+isa = "PBXBuildFile";
+fileRef = "333D259A0F4ED07910280AB0";
+};
+ADE58C19AB230497A8031881 = {
+isa = "PBXFileReference";
+lastKnownFileType = "text";
+path = "PhanAnhKhoi/Resources/License.txt";
+sourceTree = "<group>";
+};
+BA55F6F2FE15EE92DA48951D = {
+isa = "PBXBuildFile";
+fileRef = "ADE58C19AB230497A8031881";
+};
+009F2E0C828DBB3F35A764D8 = {
+isa = "PBXFileReference";
+lastKnownFileType = "text.plist.strings";
+path = "PhanAnhKhoi/UI/Resources/en.lproj/Localizable.strings";
+sourceTree = "<group>";
+name = "en";
+};
+CD51BE564C37E5199C1A9195 = {
+isa = "PBXFileReference";
+lastKnownFileType = "text.plist.strings";
+path = "PhanAnhKhoi/UI/Resources/vi.lproj/Localizable.strings";
+sourceTree = "<group>";
+name = "vi";
+};
+62BC7CACC929F0E9AB9787B7 = {
+isa = "PBXVariantGroup";
+children = ("009F2E0C828DBB3F35A764D8","CD51BE564C37E5199C1A9195");
+name = "Localizable.strings";
+sourceTree = "<group>";
+};
+10AEAEC569BEAB7FD5CF6B98 = {
+isa = "PBXBuildFile";
+fileRef = "62BC7CACC929F0E9AB9787B7";
+};
+928B1FEC60931246731D933F = {
+isa = "PBXSourcesBuildPhase";
+buildActionMask = "2147483647";
+files = ("998C8ABC6567C901A8383CD4","F8BF2AC236C8B76E852E4E5F","6B107742C7F46F4B7D5A564F","53970AB8676674CEC658B1EE","BDE9C308C661CF1129961897","8054A9F30BED8366BBC8D6DF","889E4267328A369220A8E1BD","FF7303688EE315BD7430223E","3000C8763B20CE73CA0BFEAB","60660F271C59CED2DEF354FB","5F577B1B3DC882CD8EEDDDFF","C5791146D347C463C5DD47FD");
+runOnlyForDeploymentPostprocessing = "0";
+};
+2AB101B67E0E1055BCDEBA00 = {
+isa = "PBXResourcesBuildPhase";
+buildActionMask = "2147483647";
+files = ("2B324593BD6E66C9B0752E63","BA55F6F2FE15EE92DA48951D","10AEAEC569BEAB7FD5CF6B98");
+runOnlyForDeploymentPostprocessing = "0";
+};
+8E5BD65A090A2700CFDA54A4 = {
+isa = "PBXFrameworksBuildPhase";
+buildActionMask = "2147483647";
+files = ();
+runOnlyForDeploymentPostprocessing = "0";
+};
+AF050CB073F2E5FEB2309F08 = {
+isa = "PBXFileReference";
+explicitFileType = "wrapper.application";
+includeInIndex = "0";
+path = "PhanAnhKhoi.app";
+sourceTree = "BUILT_PRODUCTS_DIR";
+};
+364DFEBF7B2CA1B050818F0B = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+PRODUCT_NAME = "$(TARGET_NAME)";
+PRODUCT_BUNDLE_IDENTIFIER = "com.phamanhkhoi.player";
+SWIFT_VERSION = "5.0";
+IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+TARGETED_DEVICE_FAMILY = "1,2";
+SDKROOT = "iphoneos";
+SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+CODE_SIGN_STYLE = "Automatic";
+MARKETING_VERSION = "1.0.0";
+CURRENT_PROJECT_VERSION = "1";
+SWIFT_EMIT_LOC_STRINGS = "YES";
+INFOPLIST_FILE = "PhanAnhKhoi/Resources/Info.plist";
+GENERATE_INFOPLIST_FILE = "NO";
+ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+DEBUG_INFORMATION_FORMAT = "dwarf";
+};
+name = "Debug";
+};
+F23A0578CC565ACEB7243ECC = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+PRODUCT_NAME = "$(TARGET_NAME)";
+PRODUCT_BUNDLE_IDENTIFIER = "com.phamanhkhoi.player";
+SWIFT_VERSION = "5.0";
+IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+TARGETED_DEVICE_FAMILY = "1,2";
+SDKROOT = "iphoneos";
+SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+CODE_SIGN_STYLE = "Automatic";
+MARKETING_VERSION = "1.0.0";
+CURRENT_PROJECT_VERSION = "1";
+SWIFT_EMIT_LOC_STRINGS = "YES";
+INFOPLIST_FILE = "PhanAnhKhoi/Resources/Info.plist";
+GENERATE_INFOPLIST_FILE = "NO";
+ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+SWIFT_OPTIMIZATION_LEVEL = "-O";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+};
+name = "Release";
+};
+C63596ED6F2B5589270DF4C2 = {
+isa = "XCConfigurationList";
+buildConfigurations = ("364DFEBF7B2CA1B050818F0B","F23A0578CC565ACEB7243ECC");
+defaultConfigurationIsVisible = "0";
+defaultConfigurationName = "Release";
+};
+1F41DBF148BD131638B8BFFD = {
+isa = "PBXNativeTarget";
+buildConfigurationList = "C63596ED6F2B5589270DF4C2";
+buildPhases = ("928B1FEC60931246731D933F","8E5BD65A090A2700CFDA54A4","2AB101B67E0E1055BCDEBA00");
+buildRules = ();
+dependencies = ();
+name = "PhanAnhKhoi";
+productName = "PhanAnhKhoi";
+productReference = "AF050CB073F2E5FEB2309F08";
+productType = "com.apple.product-type.application";
+};
+D0D70C64561C7B2EC5F1269A = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoiTests/PlayerTests.swift";
+sourceTree = "<group>";
+};
+68BDDDB938E1DCB0B2196E34 = {
+isa = "PBXBuildFile";
+fileRef = "D0D70C64561C7B2EC5F1269A";
+};
+FBBCB5BCCC826C1713CB332B = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoiTests/StorageTests.swift";
+sourceTree = "<group>";
+};
+AACCFBF4A6850E1A40015D32 = {
+isa = "PBXBuildFile";
+fileRef = "FBBCB5BCCC826C1713CB332B";
+};
+55DAA62F03BC4EFA10204E5E = {
+isa = "PBXSourcesBuildPhase";
+buildActionMask = "2147483647";
+files = ("68BDDDB938E1DCB0B2196E34","AACCFBF4A6850E1A40015D32");
+runOnlyForDeploymentPostprocessing = "0";
+};
+4B663B8C2A026BF228A8B573 = {
+isa = "PBXResourcesBuildPhase";
+buildActionMask = "2147483647";
+files = ();
+runOnlyForDeploymentPostprocessing = "0";
+};
+8378B90F8F8ED6D73ACBAFFD = {
+isa = "PBXFrameworksBuildPhase";
+buildActionMask = "2147483647";
+files = ();
+runOnlyForDeploymentPostprocessing = "0";
+};
+8F57ECB201FC568258A3C56F = {
+isa = "PBXFileReference";
+explicitFileType = "wrapper.cfbundle";
+includeInIndex = "0";
+path = "PhanAnhKhoiTests.xctest";
+sourceTree = "BUILT_PRODUCTS_DIR";
+};
+0BEA3E0C680C4087D20D9358 = {
+isa = "PBXContainerItemProxy";
+containerPortal = "244210E48437B6556980A702";
+proxyType = "1";
+remoteGlobalIDString = "1F41DBF148BD131638B8BFFD";
+remoteInfo = "PhanAnhKhoi";
+};
+A89403CFA821B0AB8BD9C803 = {
+isa = "PBXTargetDependency";
+target = "1F41DBF148BD131638B8BFFD";
+targetProxy = "0BEA3E0C680C4087D20D9358";
+};
+DAF76FEF4F46F375F4FD0552 = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+PRODUCT_NAME = "$(TARGET_NAME)";
+PRODUCT_BUNDLE_IDENTIFIER = "com.phamanhkhoi.player.phananhkhoitests";
+SWIFT_VERSION = "5.0";
+IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+TARGETED_DEVICE_FAMILY = "1,2";
+SDKROOT = "iphoneos";
+SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+CODE_SIGN_STYLE = "Automatic";
+MARKETING_VERSION = "1.0.0";
+CURRENT_PROJECT_VERSION = "1";
+SWIFT_EMIT_LOC_STRINGS = "YES";
+GENERATE_INFOPLIST_FILE = "YES";
+TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PhanAnhKhoi.app/PhanAnhKhoi";
+BUNDLE_LOADER = "$(TEST_HOST)";
+SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+DEBUG_INFORMATION_FORMAT = "dwarf";
+};
+name = "Debug";
+};
+F8BABB935D4A8D2784DF01D6 = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+PRODUCT_NAME = "$(TARGET_NAME)";
+PRODUCT_BUNDLE_IDENTIFIER = "com.phamanhkhoi.player.phananhkhoitests";
+SWIFT_VERSION = "5.0";
+IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+TARGETED_DEVICE_FAMILY = "1,2";
+SDKROOT = "iphoneos";
+SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+CODE_SIGN_STYLE = "Automatic";
+MARKETING_VERSION = "1.0.0";
+CURRENT_PROJECT_VERSION = "1";
+SWIFT_EMIT_LOC_STRINGS = "YES";
+GENERATE_INFOPLIST_FILE = "YES";
+TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PhanAnhKhoi.app/PhanAnhKhoi";
+BUNDLE_LOADER = "$(TEST_HOST)";
+SWIFT_OPTIMIZATION_LEVEL = "-O";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+};
+name = "Release";
+};
+A4E3FCC3B8BF9C0FDB076A97 = {
+isa = "XCConfigurationList";
+buildConfigurations = ("DAF76FEF4F46F375F4FD0552","F8BABB935D4A8D2784DF01D6");
+defaultConfigurationIsVisible = "0";
+defaultConfigurationName = "Release";
+};
+56F87741A441E01975279DC7 = {
+isa = "PBXNativeTarget";
+buildConfigurationList = "A4E3FCC3B8BF9C0FDB076A97";
+buildPhases = ("55DAA62F03BC4EFA10204E5E","8378B90F8F8ED6D73ACBAFFD","4B663B8C2A026BF228A8B573");
+buildRules = ();
+dependencies = ("A89403CFA821B0AB8BD9C803");
+name = "PhanAnhKhoiTests";
+productName = "PhanAnhKhoiTests";
+productReference = "8F57ECB201FC568258A3C56F";
+productType = "com.apple.product-type.bundle.unit-test";
+};
+17B32088F27829209E15EE29 = {
+isa = "PBXFileReference";
+lastKnownFileType = "sourcecode.swift";
+path = "PhanAnhKhoiUITests/PhanAnhKhoiUITests.swift";
+sourceTree = "<group>";
+};
+DF9DF98F7885B0BB94E58CE9 = {
+isa = "PBXBuildFile";
+fileRef = "17B32088F27829209E15EE29";
+};
+8D6EC4A745E30E7EC4E6A4C6 = {
+isa = "PBXSourcesBuildPhase";
+buildActionMask = "2147483647";
+files = ("DF9DF98F7885B0BB94E58CE9");
+runOnlyForDeploymentPostprocessing = "0";
+};
+2CF5C1B657229B8D2F9C43F9 = {
+isa = "PBXResourcesBuildPhase";
+buildActionMask = "2147483647";
+files = ();
+runOnlyForDeploymentPostprocessing = "0";
+};
+07EF05E6D8B33D36350271C6 = {
+isa = "PBXFrameworksBuildPhase";
+buildActionMask = "2147483647";
+files = ();
+runOnlyForDeploymentPostprocessing = "0";
+};
+9A77F9C99096DAA4D843DD36 = {
+isa = "PBXFileReference";
+explicitFileType = "wrapper.cfbundle";
+includeInIndex = "0";
+path = "PhanAnhKhoiUITests.xctest";
+sourceTree = "BUILT_PRODUCTS_DIR";
+};
+E44CDD442C9B8F0EF024166E = {
+isa = "PBXContainerItemProxy";
+containerPortal = "244210E48437B6556980A702";
+proxyType = "1";
+remoteGlobalIDString = "1F41DBF148BD131638B8BFFD";
+remoteInfo = "PhanAnhKhoi";
+};
+2BD89C3ED9F66BF1681E6190 = {
+isa = "PBXTargetDependency";
+target = "1F41DBF148BD131638B8BFFD";
+targetProxy = "E44CDD442C9B8F0EF024166E";
+};
+7AEF5106AAFC1C853E62D144 = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+PRODUCT_NAME = "$(TARGET_NAME)";
+PRODUCT_BUNDLE_IDENTIFIER = "com.phamanhkhoi.player.phananhkhoiuitests";
+SWIFT_VERSION = "5.0";
+IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+TARGETED_DEVICE_FAMILY = "1,2";
+SDKROOT = "iphoneos";
+SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+CODE_SIGN_STYLE = "Automatic";
+MARKETING_VERSION = "1.0.0";
+CURRENT_PROJECT_VERSION = "1";
+SWIFT_EMIT_LOC_STRINGS = "YES";
+GENERATE_INFOPLIST_FILE = "YES";
+TEST_TARGET_NAME = "PhanAnhKhoi";
+SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+DEBUG_INFORMATION_FORMAT = "dwarf";
+};
+name = "Debug";
+};
+D8017E16AB8A9CB00115FE9A = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+PRODUCT_NAME = "$(TARGET_NAME)";
+PRODUCT_BUNDLE_IDENTIFIER = "com.phamanhkhoi.player.phananhkhoiuitests";
+SWIFT_VERSION = "5.0";
+IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+TARGETED_DEVICE_FAMILY = "1,2";
+SDKROOT = "iphoneos";
+SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+CODE_SIGN_STYLE = "Automatic";
+MARKETING_VERSION = "1.0.0";
+CURRENT_PROJECT_VERSION = "1";
+SWIFT_EMIT_LOC_STRINGS = "YES";
+GENERATE_INFOPLIST_FILE = "YES";
+TEST_TARGET_NAME = "PhanAnhKhoi";
+SWIFT_OPTIMIZATION_LEVEL = "-O";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+};
+name = "Release";
+};
+B9E6E83B14D165930D374531 = {
+isa = "XCConfigurationList";
+buildConfigurations = ("7AEF5106AAFC1C853E62D144","D8017E16AB8A9CB00115FE9A");
+defaultConfigurationIsVisible = "0";
+defaultConfigurationName = "Release";
+};
+457D5348C5E3F84152848799 = {
+isa = "PBXNativeTarget";
+buildConfigurationList = "B9E6E83B14D165930D374531";
+buildPhases = ("8D6EC4A745E30E7EC4E6A4C6","07EF05E6D8B33D36350271C6","2CF5C1B657229B8D2F9C43F9");
+buildRules = ();
+dependencies = ("2BD89C3ED9F66BF1681E6190");
+name = "PhanAnhKhoiUITests";
+productName = "PhanAnhKhoiUITests";
+productReference = "9A77F9C99096DAA4D843DD36";
+productType = "com.apple.product-type.bundle.ui-testing";
+};
+0035FE99EA2940F7FA633A58 = {
+isa = "PBXGroup";
+children = ("A026FD58DF395D956E5599A1","07FBE327D9D45A1ACF0F48BE","63338E3BAAB4B3CB2B36D6CA","0155B79D621CE9649A6D25B0","ECBB10C41CDD7163F3AA7732","6F79170ECC51171656A3DE1F","5CD8D85283AC0D45EEF54ABB","817E33863CB0081B7C799CB2","3A53FCE047A1413B8B93192B","90E8E35746A30AC3172B9F9C","6C2451F44FAD23BE9AA7CE28","D7C6952345464F90DBFC4AE9","333D259A0F4ED07910280AB0","ADE58C19AB230497A8031881","62BC7CACC929F0E9AB9787B7","D0D70C64561C7B2EC5F1269A","FBBCB5BCCC826C1713CB332B","17B32088F27829209E15EE29","0A3E27B8CA818264D75C8D81");
+sourceTree = "<group>";
+};
+0A3E27B8CA818264D75C8D81 = {
+isa = "PBXGroup";
+children = ("AF050CB073F2E5FEB2309F08","8F57ECB201FC568258A3C56F","9A77F9C99096DAA4D843DD36");
+name = "Products";
+sourceTree = "<group>";
+};
+433548979C024CC63B5F3B8D = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+CLANG_ENABLE_MODULES = "YES";
+SWIFT_VERSION = "5.0";
+ENABLE_TESTABILITY = "YES";
+CLANG_ENABLE_OBJC_ARC = "YES";
+ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+DEBUG_INFORMATION_FORMAT = "dwarf";
+};
+name = "Debug";
+};
+B800A40FDE6F0A0218D9BCD2 = {
+isa = "XCBuildConfiguration";
+buildSettings = {
+CLANG_ENABLE_MODULES = "YES";
+SWIFT_VERSION = "5.0";
+ENABLE_TESTABILITY = "YES";
+CLANG_ENABLE_OBJC_ARC = "YES";
+ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+SWIFT_OPTIMIZATION_LEVEL = "-O";
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+};
+name = "Release";
+};
+3C05BEEE7303EE3FA7B250FA = {
+isa = "XCConfigurationList";
+buildConfigurations = ("433548979C024CC63B5F3B8D","B800A40FDE6F0A0218D9BCD2");
+defaultConfigurationIsVisible = "0";
+defaultConfigurationName = "Release";
+};
+244210E48437B6556980A702 = {
+isa = "PBXProject";
+attributes = {
+BuildIndependentTargetsInParallel = "YES";
+LastUpgradeCheck = "1600";
+};
+buildConfigurationList = "3C05BEEE7303EE3FA7B250FA";
+compatibilityVersion = "Xcode 14.0";
+developmentRegion = "en";
+hasScannedForEncodings = "0";
+knownRegions = ("en","vi","Base");
+mainGroup = "0035FE99EA2940F7FA633A58";
+productRefGroup = "0A3E27B8CA818264D75C8D81";
+projectDirPath = "";
+projectRoot = "";
+targets = ("1F41DBF148BD131638B8BFFD","56F87741A441E01975279DC7","457D5348C5E3F84152848799");
+};
+};
+rootObject = "244210E48437B6556980A702";
+}

@@ -15,6 +15,7 @@ import zipfile
 import zlib
 
 NAME = "Phan Anh Khôi"
+DEVELOPER = "Nhà Phát Triển Phạm Anh Khôi"
 
 def digest(p):
     with p.open("rb") as f:
@@ -84,6 +85,15 @@ def rebrand(app):
     old_name = info.get("CFBundleDisplayName", info.get("CFBundleName"))
     info["CFBundleDisplayName"] = NAME
     info["CFBundleName"] = NAME
+    # Metadata for this derivative; the existing UIKit screen does not consume it.
+    info["CustomBuildDeveloper"] = DEVELOPER
+    camera = info.get("NSCameraUsageDescription")
+    if isinstance(camera, str) and camera.startswith("MilYan "):
+        info["NSCameraUsageDescription"] = NAME + camera[len("MilYan"):]
+    (app / "CustomBuildCredits.txt").write_text(
+        DEVELOPER + " — bản tùy chỉnh\n" +
+        "Dự án iOS gốc: MilYan — MilanVu, Minhhozhang.\n" +
+        "Dự án nền tảng: Mochy Music — realidkroo.\n", encoding="utf-8")
     info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY, sort_keys=False))
     changed = []
     for p in sorted(app.glob("*.png")):
@@ -131,6 +141,8 @@ def rebrand(app):
             "minimum_ios":info.get("MinimumOSVersion"),
             "executable":exe.name,"executable_sha256":old_hash,
             "modified_images":changed,"localized_names":localized,
+            "custom_build_developer":DEVELOPER,
+            "credits_screen_updated":False,
             "runtime_modified":False,"signing":"not signed"}
 
 def main():

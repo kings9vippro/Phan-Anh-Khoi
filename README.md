@@ -5,3 +5,7 @@ The original MilYan.ipa is retained on main. This repository contains a compiled
 GitHub Actions: run **Inspect and rebrand IPA**. Signed export is conditional on valid Apple signing assets and compatible entitlements. For privacy, signing is enabled only in a private repository. Configure IOS_P12_BASE64, IOS_P12_PASSWORD, IOS_PROFILE_BASE64 and IOS_SIGNING_IDENTITY in Actions secrets. No credentials are stored in source.
 
 No login bypass, catalog access changes, playback performance modifications or Rust runtime integration are claimed. Those changes need the actual player implementation and permitted guest media sources. Do not delete Swift libraries based solely on their sizes; doing so can break app startup.
+
+## Runtime boundaries and verification
+
+The custom-build developer metadata and bundled CustomBuildCredits.txt use **Nhà Phát Triển Phạm Anh Khôi**, while retaining original author credits. The compiled UIKit credits screen does not read these resources and remains unchanged. `tools/verify_rebrand.py` validates the real output IPA, image CRCs, original executable/framework integrity, metadata and archive manifest. This is packaging regression testing, not iOS UI or playback testing. No Rust library is injected. Obtain the corresponding MilYan Swift/UIKit source and Xcode project before runtime changes; preserve existing working modules and upstream credits.

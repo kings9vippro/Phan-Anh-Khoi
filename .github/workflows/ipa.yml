@@ -5,6 +5,7 @@ on:
     paths:
       - MilYan.ipa
       - tools/rebrand.py
+      - tools/verify_rebrand.py
       - tools/sign.sh
       - .github/workflows/ipa.yml
   workflow_dispatch:
@@ -46,6 +47,10 @@ jobs:
           unzip -tq build/output/Phan-Anh-Khoi-unsigned.ipa
           cp build/expanded/manifest.json build/output/
           cp build/macho-load-commands.txt build/output/
+      - name: Verify actual packaged IPA and branding regression
+        run: |
+          set -euo pipefail
+          python3 tools/verify_rebrand.py MilYan.ipa build/output/Phan-Anh-Khoi-unsigned.ipa build/output/manifest.json | tee build/output/verification.json
       - name: Upload unsigned IPA ZIP
         uses: actions/upload-artifact@v4
         with:

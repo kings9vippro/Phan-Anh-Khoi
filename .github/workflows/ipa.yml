@@ -19,12 +19,15 @@ jobs:
     steps:
       - name: Checkout verified main branch
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
         with:
           ref: refs/heads/main
           fetch-depth: 1
       - name: Record checked-out revision and input hash
         run: |
           set -euo pipefail
+          git rev-parse --show-object-format
           git rev-parse HEAD
           test -f MilYan.ipa
           shasum -a 256 MilYan.ipa

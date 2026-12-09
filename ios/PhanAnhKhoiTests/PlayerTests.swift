@@ -461,6 +461,31 @@ final class PlayerTests: XCTestCase {
         await player.flushPersistence()
     }
 
+    /// Restored queue intent must not leave phantom playback running at completion.
+    /// The completion notification is synthesized; physical uninterrupted audio is separate.
+    @MainActor
+    func testRepeatAllWithRestoredEmptyQueueStopsAndPersistsCompletedPosition() async throws {
+        let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
+        let source = try makeWAV(at: temporary.appendingPathComponent("Empty Queue Repeat.wav"), seconds: 20)
+        let track = try await storage.importFile(source)
+        try await storage.save(StoredLibrary(tracks: [track], queueIDs: [], currentID: track.id, repeatMode: .all))
+        let restored = PlayerStore(storage: storage, configureAudioSession: false)
+        await restored.waitUntilReady()
+        await restored.waitForPlaybackPreparation()
+        restored.resumePlayback()
+        XCTAssertTrue(restored.isPlaying)
+        restored.handlePlaybackCompletion(successfully: true)
+        XCTAssertFalse(restored.isPlaying)
+        XCTAssertEqual(restored.currentTime, restored.duration, accuracy: 0.01)
+        XCTAssertTrue(restored.queue.isEmpty)
+        XCTAssertEqual(restored.currentTrack?.id, track.id)
+        await restored.flushPersistence()
+        let saved = try await storage.load()
+        XCTAssertEqual(saved.currentID, track.id)
+        XCTAssertTrue(saved.queueIDs.isEmpty)
+        XCTAssertEqual(saved.position, restored.duration, accuracy: 0.01)
+    }
+
     @MainActor
     func testRepeatAllWrapsAndModeSurvivesRelaunch() async throws {
         let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))

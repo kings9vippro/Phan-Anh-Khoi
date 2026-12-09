@@ -652,7 +652,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         let index = currentTrack.flatMap { current in queue.firstIndex { $0.id == current.id } }
         if repeatMode == .one, let track = currentTrack { load(track, autoplay: true) }
         else if let index, index + 1 < queue.count { next() }
-        else if repeatMode == .all { next() }
+        else if repeatMode == .all, !queue.isEmpty { next() }
         else {
             pause()
             // AVAudioPlayer may reset its own clock at end; retain the completed UI position.

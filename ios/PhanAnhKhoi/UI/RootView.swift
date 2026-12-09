@@ -40,19 +40,20 @@ struct RootView: View {
                 }
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 10) {
-                    if let track = player.currentTrack {
-                        miniPlayer(track: track)
-                    }
-                    tabBar
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 8)
-            }
         }
         .id(tab) // Each tab starts at its own root; a pushed playlist must not cover another tab.
+        // Keep transport and real tab navigation available on pushed playlist/legal screens.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 10) {
+                if let track = player.currentTrack {
+                    miniPlayer(track: track)
+                }
+                tabBar
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
+        }
         .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
         .tint(Color(red: 0.19, green: 0.46, blue: 0.43))
         .fileImporter(isPresented: $importing, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in

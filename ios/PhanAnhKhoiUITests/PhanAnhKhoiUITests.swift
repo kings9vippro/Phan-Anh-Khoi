@@ -248,6 +248,10 @@ final class PhanAnhKhoiUITests: XCTestCase {
         app.buttons["player.favorite"].tap()
         XCTAssertEqual(app.buttons["player.favorite"].label, "Remove from Favorites")
         app.buttons["player.dismiss"].tap()
+        // Global controls must remain touchable from the pushed playlist detail.
+        assertTouchTarget(app.buttons["tab.search"])
+        app.buttons["tab.search"].tap()
+        XCTAssertTrue(app.textFields["search.field"].waitForExistence(timeout: 5))
         app.terminate()
         // This mode selects the same isolated sandbox but never seeds or imports fixtures.
         app.launchArguments.removeAll { $0 == "--uitest-reset" || $0 == "--uitest-fixture" }

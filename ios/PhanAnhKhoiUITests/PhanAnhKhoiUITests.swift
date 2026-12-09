@@ -227,7 +227,7 @@ final class PhanAnhKhoiUITests: XCTestCase {
             let hierarchy = XCTAttachment(string: app.debugDescription)
             hierarchy.name = "Add playlist song — " + title
             hierarchy.lifetime = .keepAlways
-            add(hierarchy)
+            self.add(hierarchy)
             expectation(for: NSPredicate(format: "enabled == false AND value == %@", "Already added"), evaluatedWith: song)
             waitForExpectations(timeout: 10)
             XCTAssertFalse(song.isEnabled, "A song already in the playlist must explain its unavailable Add action")

@@ -535,7 +535,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
                                   playlists: playlists, shuffleEnabled: shuffleEnabled, repeatMode: repeatMode)
         let previous = persistenceTask
         persistenceTask = Task { [weak self, storage] in
-            await previous?.value
+            _ = await previous?.value
             do {
                 try await storage.save(state)
                 return true

@@ -79,3 +79,30 @@ No CPU, RAM, FPS, frame-drop or acoustic dropout comparisons were made. Test-run
 | Cold search budget | Empty/search test only; workflow maximum | Same keyboard/text/return-navigation assertions; observed completion ~194s but 180s allowance marked run failed | Retained raw timeout in summary; screenshot/video diagnostic timing is test automation, not CPU/RAM/FPS data | Implemented — 300s allowance for cold case, 360s global maximum; other UI cases keep 180s default | Rerun and preserve genuine failure if still present |
 
 No timer/state shortcut or production fake/demo playback was introduced to satisfy UI tests. The small production addition is a stable accessibility identifier on the real GPL notice. All earlier failures and cancelled runs remain recorded. Signing, iPhone and performance gates are still not run.
+
+## Recovery P0 — 2026-12-09
+
+Recovered checkout `/workspace/Phan-Anh-Khoi`, remote `https://github.com/kings9vippro/Phan-Anh-Khoi.git`. Local and remote native head are **9703da5c09ab50351be8b889faeb2645cc0376f7266a661f7fdba7ac17fe6a06**. Main remains **fa6505b**. Continued work is on **source/offline-player-completion**, based on the recovered native branch, without overwriting either earlier branch.
+
+| recovered item | actual source / location | verified state |
+|---|---|---|
+| UI, audio, storage, project and tests | Integrated commit d74b518 and corrections through 9703da5, existing native branch / [PR #2](https://github.com/kings9vippro/Phan-Anh-Khoi/pull/2) | Committed and remote SHA verified with `git ls-remote --heads origin`; source exists, not inferred from agent notifications |
+| Staged / unstaged / untracked source | `git diff --binary`, `git diff --cached --binary`, `git ls-files --others --exclude-standard` | Empty before edits; no unsaved source found |
+| Other refs / worktrees / stashes / patches | `git worktree list --porcelain`; `git branch -avv`; `git stash list`; bounded workspace patch inventory | One worktree; native/legacy/main refs preserved; no stash or additional agent branch/patch found |
+| Relevant ignored files | `git ls-files --others --ignored --exclude-standard` | Python bytecode only; no ignored Swift/assets discovered |
+| Earlier evidence and delivery directories | `/workspace/scratch` CI logs/ZIPs and helper; old delivery directories | Retained locally. Old delivery ZIPs contain legacy repackaging and are excluded from the new app |
+| Recovery copy before edits | `/workspace/recovery-phan-anh-khoi-20261209T044632Z` | `git bundle verify repository.bundle` exit 0 (all 9 refs, complete history); 47 selected source/docs/assets copied and SHA-256 compared; `manifest.json` records each hash; staged/unstaged patches 0 bytes |
+| Original archival IPA / legal notices | Root MilYan.ipa, LICENSE, ios/NOTICE.md and bundled License.txt | IPA SHA-256 remains b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd; not a release input |
+
+### Recovered baseline evidence, not evidence for subsequent edits
+
+[Run 48146553344](https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48146553344) **completed success** at recovered head 9703da5. Downloaded artifact ZIPs were read back: unsigned ZIP SHA-256 e5f1c77366cadd715cec7ce41b5e32bc96a9f0dbf006aee3cc47205b64f40576; evidence ZIP SHA-256 1a26e8115e821cb5682b92c7ae5f5bb81f62345169f45a867cf535faa718aa27; both match GitHub digest and CRC checks. Actual summaries: [20/20 player/storage](evidence/9703da5-PlayerTests.json), [4/4 UI](evidence/9703da5-UITests.json), zero failed/skipped, **iPhone 16 Pro / iOS 18.6 SIMULATOR**, macOS 15.7.9. Release build and actual built-bundle audit passed. The downloaded native IPA also passed local built-bundle audit. It is **unsigned**, version 1.0.0 (1), not claimed installable.
+
+| priority / milestone | files | acceptance criteria | exact validation command or device steps | evidence | result | next action |
+|---|---|---|---|---|---|---|
+| P0 recovery | Git refs, 47 saved files, recovery manifest | Preserve all existing source before editing; identify any missing agent work | Commands in ledger above; SHA compare every saved file; bundle verify | Local recovery directory above; verified remote 9703da5; PR #2 | Implemented — no missing integrated UI/audio/QA source identified | Add only missing features on new branch |
+| P1 existing vertical slice | Audio/Storage and baseline tests | Own copies, play/seek/queue, restore paused state | Native workflow at 9703da5; XCTest source-removal, queue/restore/gain tests + UI fixture play/seek/queue | Successful baseline run and summaries above | CI verified for baseline; Airplane Mode / physical iPhone Not run | Extend functional library, import and relaunch coverage |
+| P1 missing library features | Models, Storage, Audio, UI | Duplicate detection, import progress/cancel, metadata/artwork, favorites/playlists/sort, shuffle/repeat; migrate old JSON | Focused new XCTest and UI tests followed by clean native workflow | In progress in recovered source | Not started at P0 checkpoint | Implement and review integrated code |
+| P3 real device / signing | docs/DEVICE_TESTS.md | Actual Airplane Mode, background/lock screen, phone/Bluetooth, acoustic/gapless/performance checks, private signature | Record model/iOS/build and actual steps; validate Apple identity/profile and signed IPA privately | Current Linux environment has no Swift/Xcode/signing bindings; ESign device unavailable | Blocked / Not run | Connected private Apple signing environment and iPhone required |
+
+Checkpoint after P0: recovery is complete. Three actual delegated workstreams now cover UI, Audio and independent QA; their output will be reviewed in the shared checkout, then compiled/tested by macOS CI. Source changes after 9703da5 are **Implemented** only until new CI evidence exists. No CPU/RAM/FPS/dropout measurement has been made.

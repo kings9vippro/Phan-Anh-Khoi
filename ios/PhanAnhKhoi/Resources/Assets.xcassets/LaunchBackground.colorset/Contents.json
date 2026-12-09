@@ -1,0 +1,20 @@
+{
+  "colors": [
+    {
+      "idiom": "universal",
+      "color": {
+        "color-space": "srgb",
+        "components": {
+          "red": "0.047",
+          "green": "0.094",
+          "blue": "0.118",
+          "alpha": "1.000"
+        }
+      }
+    }
+  ],
+  "info": {
+    "author": "Phan Anh Kh\u00f4i",
+    "version": 1
+  }
+}

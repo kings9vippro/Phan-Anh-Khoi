@@ -1,0 +1,70 @@
+{
+  "validated_code_commit": "938bdf3dad09b8da0c35f030bcc634c053ca8df78611d640c262d8065212c68e",
+  "time_utc": "2026-12-08T18:58:05.325396+00:00",
+  "environment": "Linux Cloud; Swift/Xcode absent",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "tools/generate_xcode_project.py"
+      ],
+      "return_status": 0,
+      "stdout": "Generated /workspace/Phan-Anh-Khoi/ios/PhanAnhKhoi.xcodeproj; 72 objects\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "--",
+        "ios/PhanAnhKhoi.xcodeproj"
+      ],
+      "return_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "tools/verify_source_app.py"
+      ],
+      "return_status": 0,
+      "stdout": "{\n  \"source\": {\n    \"static_release_boundary\": \"pass\",\n    \"legacy_ipa_sha256\": \"b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd\",\n    \"new_identity\": \"com.phamanhkhoi.player\",\n    \"native_version\": \"1.0.0 (1)\",\n    \"swift_source_files\": 12,\n    \"checked_release_files\": 20,\n    \"legal_only_legacy_mentions\": [],\n    \"legacy_resources_reused\": false,\n    \"swift_build\": \"not performed by this script\",\n    \"simulator_or_device_runtime\": \"not performed by this script\",\n    \"signed\": false\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "return_status": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "apple_build_attempt": {
+    "command": [
+      "xcodebuild",
+      "-project",
+      "ios/PhanAnhKhoi.xcodeproj",
+      "-scheme",
+      "PhanAnhKhoi",
+      "-configuration",
+      "Release",
+      "-destination",
+      "generic/platform=iOS",
+      "CODE_SIGNING_ALLOWED=NO",
+      "build"
+    ],
+    "return_status": 127,
+    "result": "xcodebuild: command not found (separately attempted earlier; not reclassified as build pass)",
+    "repository_head_at_attempt": "ba8fbf21969a21e78126cb067161d87787d6db292f8cb3a1f1d3c9efaf41624a",
+    "working_tree_at_attempt": "P2 new native sources present but uncommitted; no Swift source was compiled because executable was absent",
+    "source_compilation_attempted": false
+  },
+  "ci_url": "https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48134244401",
+  "device_tests": "not run",
+  "performance_metrics": "not measured"
+}

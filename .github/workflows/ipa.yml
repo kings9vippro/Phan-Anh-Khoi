@@ -1,116 +1,16 @@
-name: Inspect and rebrand IPA
+name: Legacy IPA archive integrity (manual only)
 on:
-  push:
-    branches: [main]
-    paths:
-      - MilYan.ipa
-      - tools/rebrand.py
-      - tools/verify_rebrand.py
-      - tools/test_rebrand.py
-      - tools/sign.sh
-      - .github/workflows/ipa.yml
   workflow_dispatch:
 permissions:
-  contents: write
-concurrency:
-  group: ipa-rebrand
-  cancel-in-progress: false
+  contents: read
 jobs:
-  rebrand:
-    runs-on: macos-15
+  retained-input:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout verified main branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         env:
           GIT_DEFAULT_HASH: sha256
-        with:
-          ref: refs/heads/main
-          fetch-depth: 1
-      - name: Record checked-out revision and input hash
+      - name: Verify retained historical input, never build a release from it
         run: |
-          set -euo pipefail
-          git rev-parse --show-object-format
-          git rev-parse HEAD
-          test -f MilYan.ipa
-          shasum -a 256 MilYan.ipa
-      - name: Test packaging source and shell syntax
-        run: |
-          set -euo pipefail
-          python3 -m py_compile tools/rebrand.py tools/verify_rebrand.py tools/test_rebrand.py
-          bash -n tools/sign.sh
-          python3 tools/test_rebrand.py
-      - name: Inspect, extract and rebrand
-        run: |
-          set -euo pipefail
-          python3 tools/rebrand.py MilYan.ipa build/expanded
-          APP="$(find build/expanded/Payload -maxdepth 1 -name '*.app' -type d -print -quit)"
-          EXEC="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
-          file "$APP/$EXEC"
-          otool -L "$APP/$EXEC"
-          otool -l "$APP/$EXEC" > build/macho-load-commands.txt
-          plutil -lint "$APP/Info.plist"
-          mkdir -p build/output
-          (cd build/expanded && ditto -c -k --keepParent Payload ../output/Phan-Anh-Khoi-unsigned.ipa)
-          unzip -tq build/output/Phan-Anh-Khoi-unsigned.ipa
-          cp build/expanded/manifest.json build/output/
-          cp build/macho-load-commands.txt build/output/
-      - name: Verify actual packaged IPA and branding regression
-        run: |
-          set -euo pipefail
-          python3 tools/verify_rebrand.py MilYan.ipa build/output/Phan-Anh-Khoi-unsigned.ipa build/output/manifest.json | tee build/output/verification.json
-      - name: Upload unsigned IPA ZIP
-        uses: actions/upload-artifact@v4
-        with:
-          name: Phan-Anh-Khoi-unsigned
-          path: build/output/
-          if-no-files-found: error
-      - name: Upload expanded app tree
-        uses: actions/upload-artifact@v4
-        with:
-          name: Phan-Anh-Khoi-expanded
-          path: build/expanded/
-          if-no-files-found: error
-      - name: Publish expanded files to separate branch
-        run: |
-          set -euo pipefail
-          WORK="$RUNNER_TEMP/ipa-expanded"
-          if git ls-remote --exit-code --heads origin ipa-expanded >/dev/null; then
-            git fetch --no-tags origin +refs/heads/ipa-expanded:refs/remotes/origin/ipa-expanded
-            git worktree add --detach "$WORK" refs/remotes/origin/ipa-expanded
-          else
-            git worktree add --detach "$WORK" HEAD
-            git -C "$WORK" switch --orphan ipa-expanded
-          fi
-          rm -rf "$WORK/Payload"
-          cp -R build/expanded/Payload "$WORK/Payload"
-          cp build/expanded/manifest.json "$WORK/manifest.json"
-          cp build/macho-load-commands.txt "$WORK/macho-load-commands.txt"
-          git -C "$WORK" config user.name 'github-actions[bot]'
-          git -C "$WORK" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -C "$WORK" add Payload manifest.json macho-load-commands.txt
-          if ! git -C "$WORK" diff --cached --quiet; then
-            git -C "$WORK" commit -m 'Extract and rebrand compiled IPA resources'
-            git -C "$WORK" push origin HEAD:refs/heads/ipa-expanded
-          fi
-      - name: Sign with Apple identity if configured
-        if: github.event.repository.private
-        env:
-          P12: ${{ secrets.IOS_P12_BASE64 }}
-          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
-          PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
-          IDENTITY: ${{ secrets.IOS_SIGNING_IDENTITY }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$P12" || -z "$PROFILE" || -z "$IDENTITY" ]]; then
-            echo 'Apple signing assets missing; no signed IPA generated.'
-            exit 0
-          fi
-          chmod +x tools/sign.sh
-          tools/sign.sh
-      - name: Upload signed IPA ZIP
-        if: github.event.repository.private
-        uses: actions/upload-artifact@v4
-        with:
-          name: Phan-Anh-Khoi-signed
-          path: build/signed/Phan-Anh-Khoi.ipa
-          if-no-files-found: ignore
+          echo 'b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd  MilYan.ipa' | sha256sum --check
+          python3 -m zipfile -t MilYan.ipa

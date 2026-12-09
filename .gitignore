@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+build/
+DerivedData/
+*.xcresult/
+xcuserdata/
+*.p12
+*.pfx
+*.mobileprovision
+*.keychain-db

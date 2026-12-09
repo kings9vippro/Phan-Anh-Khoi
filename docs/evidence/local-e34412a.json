@@ -1,0 +1,51 @@
+{
+  "validated_code_commit": "e34412a2a871d9ebe6ee36e488352505f1bf06702b99dc1c7fa761fc995d4889",
+  "time_utc": "2026-12-08T19:37:35.329310+00:00",
+  "environment": "Linux Cloud; no Apple toolchain",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "tools/generate_xcode_project.py"
+      ],
+      "return_status": 0,
+      "stdout": "Generated /workspace/Phan-Anh-Khoi/ios/PhanAnhKhoi.xcodeproj; 72 objects\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "--",
+        "ios/PhanAnhKhoi.xcodeproj"
+      ],
+      "return_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "tools/verify_source_app.py"
+      ],
+      "return_status": 0,
+      "stdout": "{\n  \"source\": {\n    \"static_release_boundary\": \"pass\",\n    \"legacy_ipa_sha256\": \"b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd\",\n    \"new_identity\": \"com.phamanhkhoi.player\",\n    \"native_version\": \"1.0.0 (1)\",\n    \"swift_source_files\": 12,\n    \"checked_release_files\": 20,\n    \"legal_only_legacy_mentions\": [],\n    \"legacy_resources_reused\": false,\n    \"swift_build\": \"not performed by this script\",\n    \"simulator_or_device_runtime\": \"not performed by this script\",\n    \"signed\": false\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "return_status": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "ci_url": "https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48141371956",
+  "apple_runtime_validated_by_local_checks": false,
+  "physical_iphone_tests": "not run",
+  "performance_metrics": "not measured"
+}

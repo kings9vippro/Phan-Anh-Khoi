@@ -1,0 +1,45 @@
+{
+  "devicesAndConfigurations": [
+    {
+      "device": {
+        "architecture": "x86_64",
+        "deviceName": "iPhone 16 Pro",
+        "modelName": "iPhone 16 Pro",
+        "osBuildNumber": "22G86",
+        "osVersion": "18.6",
+        "platform": "iOS Simulator"
+      },
+      "expectedFailures": 0,
+      "failedTests": 0,
+      "passedTests": 36,
+      "skippedTests": 0,
+      "testPlanConfiguration": {
+        "configurationId": "1",
+        "configurationName": "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription": "PhanAnhKhoi \u00b7 Built with macOS 15.7.9",
+  "expectedFailures": 0,
+  "failedTests": 0,
+  "finishTime": 1796794928.462,
+  "passedTests": 36,
+  "result": "Passed",
+  "skippedTests": 0,
+  "startTime": 1796794677.849,
+  "statistics": [],
+  "testFailures": [],
+  "title": "Test - PhanAnhKhoi",
+  "topInsights": [
+    {
+      "category": "Longest Test Runs",
+      "impact": "17% of duration",
+      "text": "1 longest test run with outlier durations exceeding 1.65s (three standard deviations)"
+    }
+  ],
+  "totalTestCount": 36,
+  "evidenceCommit": "96a5bc4f3e241ab46036d446c9ed4a8071ed5b0d30dc754f868aa6a6d9a2d0c6",
+  "testedMergeCommit": "9ba15ad49113eb652de6891028e845356dad0eb6c0f8cfb8333d8ee5da3427a2",
+  "ciURL": "https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48237116860",
+  "physicalDevice": false
+}

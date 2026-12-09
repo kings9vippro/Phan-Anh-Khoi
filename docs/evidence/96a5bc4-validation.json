@@ -1,0 +1,241 @@
+{
+  "source_commit": "96a5bc4f3e241ab46036d446c9ed4a8071ed5b0d30dc754f868aa6a6d9a2d0c6",
+  "tested_merge_commit": "9ba15ad49113eb652de6891028e845356dad0eb6c0f8cfb8333d8ee5da3427a2",
+  "ci_url": "https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48237116860",
+  "ci_result": "success",
+  "build": "1.1.0 (2)",
+  "source_audit": {
+    "static_release_boundary": "pass",
+    "legacy_ipa_sha256": "b63a24b135e9f7f32af38573619b3814bf17bf1eee5493dd5db2a382b57426fd",
+    "new_identity": "com.phamanhkhoi.player",
+    "native_version": "1.1.0 (2)",
+    "swift_source_files": 15,
+    "checked_release_files": 23,
+    "legal_only_legacy_mentions": [],
+    "legacy_resources_reused": false,
+    "swift_build": "not performed by this script",
+    "simulator_or_device_runtime": "not performed by this script",
+    "signed": false
+  },
+  "built_app_audit": {
+    "built_release_boundary": "pass",
+    "bundle_id": "com.phamanhkhoi.player",
+    "version": "1.1.0",
+    "build": "2",
+    "executable_architecture": "arm64",
+    "files_checked": 9,
+    "debug_fixture_present": false,
+    "legacy_resources_reused": false,
+    "legal_only_legacy_mentions": [],
+    "signature_validated": false,
+    "artifact_label": "unsigned",
+    "runtime_or_device_verified_by_this_script": false
+  },
+  "exact_workflow_commands": [
+    "python3 tools/verify_source_app.py",
+    "xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO build | tee build/release-build.log",
+    "xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Debug -destination \"platform=iOS Simulator,id=$SIMULATOR_ID\" -derivedDataPath build/Simulator CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build-for-testing | tee build/simulator-build.log",
+    "xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Debug -destination \"platform=iOS Simulator,id=$SIMULATOR_ID\" -derivedDataPath build/Simulator -resultBundlePath build/PlayerTests.xcresult -only-testing:PhanAnhKhoiTests -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 120 CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES test-without-building | tee build/player-test.log",
+    "xcodebuild -project ios/PhanAnhKhoi.xcodeproj -scheme PhanAnhKhoi -configuration Debug -destination \"platform=iOS Simulator,id=$SIMULATOR_ID\" -derivedDataPath build/Simulator -resultBundlePath build/UITests.xcresult -only-testing:PhanAnhKhoiUITests -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 360 CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES test-without-building | tee build/ui-test.log",
+    "python3 tools/verify_source_app.py --app build/NativeUnsigned/Payload/PhanAnhKhoi.app"
+  ],
+  "command_return_status": 0,
+  "test_summaries": {
+    "PlayerTests": {
+      "totalTestCount": 36,
+      "passedTests": 36,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "result": "Passed"
+    },
+    "UITests": {
+      "totalTestCount": 5,
+      "passedTests": 5,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "result": "Passed"
+    }
+  },
+  "executed_test_cases": [
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testAppVolumeZeroHalfAndOnePersistWithoutWritingSystemVolume",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testBatchRemovalDeletesAllAppCopiesAndRetainsUserSources",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testCancelImportStopsBetweenFilesAndRetainsPersistedTrack",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testCorruptImportIsVisibleAndDoesNotAddQueueItem",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testDeletingPlaylistDoesNotDeleteMediaOrActiveQueueAndInvalidNamesAreRejected",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testEndOfQueueRetainsCompletedPositionAndReplayRestartsCleanly",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testFailedManifestSaveStopsImportAndLeavesCopyRecoverable",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testFavoritesAndPlaylistEditsPersistAcrossRelaunchAndPruneDeletedTracks",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testIdempotentResumeDoesNotCancelAnInFlightPlaybackRequest",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testImportPopulatesLibraryAndQueueWithoutAutoplay",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testImportReportsDuplicatesFailuresAndFinishedProgressWithoutDiscardingGoodFiles",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testInterruptionResumesOnlyWhenPlayingAndSystemAllowsIt",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testQueueRemovalDoesNotDeleteImportedFile",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testRepeatAllWithRestoredEmptyQueueStopsAndPersistsCompletedPosition",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testRepeatAllWrapsAndModeSurvivesRelaunch",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testRepeatOneRestartsNaturalCompletionButExplicitNextAdvances",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testRestoreKeepsQueueAndGainButDoesNotAutoplay",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testRestorePreservesAnIntentionallyEmptyQueue",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testSeekNextPreviousAndQueueRemovalUseOnePlaybackState",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testShuffleKeepsCurrentAndHistoryAndPersistsActualUpcomingQueue",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testThirtyTrackBatchRetainsLibraryFavoritesPlaylistAndQueueAfterSourceRemoval",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testTrackBeingRemovedCannotBeSelectedBeforeDiskDeletionCompletes",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.PlayerTests testUserPauseDuringInterruptionAndRouteUnplugSuppressPlayback",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testArtworkPathCannotResolveDirectoryOrEscapeRoot",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testCapacityFailureDoesNotCopyOrDestroyExistingFiles",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testCorruptAudioIsRejectedAndPartialCopyRemoved",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testCorruptManifestRecoversValidAndDamagedAudioWithoutDeletingEither",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testDuplicateContentWithDifferentNameIsRejectedAcrossStorageRelaunch",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testImportedFileIsAppOwnedAndValidAfterSourceRemoval",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testM4AAACMetadataArtworkAndNativePlaybackPreparation",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testOrphanReconciliationPreservesExistingIDsAndQueueIntentAndMakesDamagedFileRemovable",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testOversizedManifestWritePreservesPreviousValidState",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testPreUpdateManifestPreservesIdentityEmptyQueueAndPosition",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testStateRoundTripsQueuePositionAndAppVolume",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testTraversalFilenameRejected",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiTests.StorageTests testValidEmptyManifestRecoversImportCopiedBeforeProcessTermination",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiUITests.PhanAnhKhoiUITests testEmptyLibraryTabsAndSearch",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiUITests.PhanAnhKhoiUITests testFixtureMiniPlayerFullPlayerPlaybackAndAppGain",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiUITests.PhanAnhKhoiUITests testPlaylistFavoriteAndPositionSurviveRelaunchWithoutSeeding",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiUITests.PhanAnhKhoiUITests testProfileHasNewIdentityAndAcknowledgments",
+      "result": "passed"
+    },
+    {
+      "name": "PhanAnhKhoiUITests.PhanAnhKhoiUITests testSettingsThemeSelectionPersists",
+      "result": "passed"
+    }
+  ],
+  "ipa_sha256": "1738aaf24cd427d5058ca87acc70c593d322b24872a3da4152c2f8fe6a407058",
+  "archive_crc": "passed",
+  "artifact_digests": {
+    "evidence": "cf4ecd6b75e5e5ca145534cfacc1f3c528d972363f48995e4211cbcb4e52d9d2",
+    "unsigned": "89f23ab55cca600740c02b69c7a44ede4c145bdee67d72e6e74c5b5f8e708891"
+  },
+  "signed": false,
+  "signature_validated": false,
+  "physical_iPhone_tests": "Not run",
+  "physical_Airplane_Mode": "Not run",
+  "hardware_background_lock_screen_calls_Bluetooth": "Not run",
+  "acoustic_gapless_performance_measurements": "Not run",
+  "verified_generated_fixture_formats": [
+    "WAV",
+    "M4A/AAC"
+  ]
+}

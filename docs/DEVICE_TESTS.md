@@ -40,3 +40,9 @@ The new source release has its own identity `com.phamanhkhoi.player`, version **
 ## Signing boundary
 
 Keep private keys, P12 passwords, provisioning profiles, device identifiers and signed packages out of public GitHub and Actions. ESign on the user's iPhone is not accessible from the Cloud workspace. Public CI may build/test an unsigned app, but must not claim a signed/installable release. Validate a privately signed output and download its private ZIP before describing it as delivered.
+
+## Repeatable performance capture protocol — not run
+
+Use the same physical iPhone/iOS, audio route, fixed system/app gain, temperature/power conditions and permitted file hashes for the recovered baseline and candidate. Record both installed build numbers and source SHAs privately. Use a separate test library, retain originals, and avoid uninstalling the user's library to obtain a fresh import measurement.
+
+Run five cold launches per build, import the same 30-file batch in each clean test library, then repeat a fixed scroll/search sequence with a recorded larger library size. Capture launch/import intervals and Instruments Time Profiler, Allocations and animation/frame-drop traces with the same sampling settings. For background playback, use the same continuous permitted file and output-capture route/duration; count audible dropouts against the same reference and timestamp interruptions/route changes. Retain raw traces and per-run values before reporting any aggregate or improvement. These steps have **not been executed**; no CPU/RAM/FPS/dropout result exists. CI startup, XCTest wall time and configured cache limits are not app performance measurements.

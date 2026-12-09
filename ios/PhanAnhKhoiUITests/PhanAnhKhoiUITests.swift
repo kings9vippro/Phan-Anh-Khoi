@@ -219,9 +219,17 @@ final class PhanAnhKhoiUITests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         add.tap()
         for title in ["Test Tone One", "Test Tone Two"] {
-            let song = app.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+            // A newly added song also creates an underlying playlist playback row with
+            // the same label. Scope this query to the Add control's stable identity.
+            let song = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "playlist.addTrack.", title)).firstMatch
             XCTAssertTrue(song.waitForExistence(timeout: 5))
             song.tap()
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.name = "Add playlist song — " + title
+            hierarchy.lifetime = .keepAlways
+            add(hierarchy)
+            expectation(for: NSPredicate(format: "enabled == false AND value == %@", "Already added"), evaluatedWith: song)
+            waitForExpectations(timeout: 10)
             XCTAssertFalse(song.isEnabled, "A song already in the playlist must explain its unavailable Add action")
         }
         app.buttons["playlist.addDone"].tap()

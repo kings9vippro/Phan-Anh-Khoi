@@ -188,24 +188,27 @@ final class StorageTests: XCTestCase {
         }
         let artwork = AVMutableMetadataItem(); artwork.keySpace = .common
         artwork.key = AVMetadataKey.commonKeyArtwork as NSString
-        let pixels = try XCTUnwrap(CGContext(data: nil, width: 8, height: 8, bitsPerComponent: 8,
-            bytesPerRow: 32, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        pixels.setFillColor(CGColor(red: 0.2, green: 0.6, blue: 0.5, alpha: 1)); pixels.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        let pixels = try XCTUnwrap(CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8,
+            bytesPerRow: 4096, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        pixels.setFillColor(CGColor(red: 0.2, green: 0.6, blue: 0.5, alpha: 1)); pixels.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
         let image = try XCTUnwrap(pixels.makeImage()); let bytes = NSMutableData()
         let writer = try XCTUnwrap(CGImageDestinationCreateWithData(bytes as CFMutableData, UTType.png.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(writer, image, nil); XCTAssertTrue(CGImageDestinationFinalize(writer))
         artwork.value = bytes; artwork.dataType = "com.apple.metadata.datatype.PNG"
         exporter.metadata = [text(.commonKeyTitle, "Original title"), text(.commonKeyArtist, "Test artist"),
-                             text(.commonKeyAlbumName, "Test album"), artwork]
+                             text(.commonKeyAlbumName, "Test album " + String(repeating: "\u{0301}", count: 3000)), artwork]
         await exporter.export()
         XCTAssertEqual(exporter.status, .completed, exporter.error?.localizedDescription ?? "M4A export failed")
         let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
         let track = try await storage.importFile(output)
         XCTAssertEqual(track.title, "Original title"); XCTAssertEqual(track.artist, "Test artist")
-        XCTAssertEqual(track.album, "Test album")
+        XCTAssertTrue(track.album?.hasPrefix("Test album") == true)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(track.album).utf8.count, 2048)
         let cover = try XCTUnwrap(storage.artworkURL(for: track))
         let thumbnail = await ArtworkLoader.shared.image(for: cover)
         XCTAssertNotNil(thumbnail)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(thumbnail).size.width, 512)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(thumbnail).size.height, 512)
         let decoded = try AVAudioPlayer(contentsOf: storage.audioURL(for: track))
         XCTAssertTrue(decoded.prepareToPlay()); XCTAssertGreaterThan(decoded.duration, 1)
         try FileManager.default.removeItem(at: output)

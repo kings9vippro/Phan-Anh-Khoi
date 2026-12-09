@@ -159,6 +159,7 @@ private struct AddPlaylistTracksView: View {
                             .frame(minHeight: 52)
                         }
                         .buttonStyle(.plain).disabled(added || player.isImporting)
+                        .accessibilityIdentifier("playlist.addTrack.\(track.id.uuidString)")
                         .accessibilityLabel(track.title)
                         .accessibilityValue(Text(LocalizedStringKey(added ? "playlist.added" : "playlist.notAdded")))
                     }

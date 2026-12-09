@@ -216,7 +216,17 @@ actor LibraryStorage {
 
     private func boundedText(_ item: AVMetadataItem) async -> String? {
         guard let text = try? await item.load(.stringValue) else { return nil }
-        let value = String(text.prefix(512)).trimmingCharacters(in: .whitespacesAndNewlines)
+        // A single grapheme can contain thousands of combining scalars. Bound bytes
+        // before counting displayed characters, without splitting a Unicode scalar.
+        var bounded = ""
+        var byteCount = 0
+        for scalar in text.unicodeScalars {
+            let count = String(scalar).utf8.count
+            guard byteCount + count <= 2048 else { break }
+            bounded.unicodeScalars.append(scalar)
+            byteCount += count
+        }
+        let value = String(bounded.prefix(512)).trimmingCharacters(in: .whitespacesAndNewlines)
         return value.isEmpty ? nil : value
     }
 

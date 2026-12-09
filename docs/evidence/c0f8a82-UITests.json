@@ -1,0 +1,48 @@
+{
+  "devicesAndConfigurations": [
+    {
+      "device": {
+        "architecture": "x86_64",
+        "deviceName": "iPhone 16 Pro",
+        "modelName": "iPhone 16 Pro",
+        "osBuildNumber": "22G86",
+        "osVersion": "18.6",
+        "platform": "iOS Simulator"
+      },
+      "expectedFailures": 0,
+      "failedTests": 1,
+      "passedTests": 4,
+      "skippedTests": 0,
+      "testPlanConfiguration": {
+        "configurationId": "1",
+        "configurationName": "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription": "PhanAnhKhoi \u00b7 Built with macOS 15.7.9",
+  "expectedFailures": 0,
+  "failedTests": 1,
+  "finishTime": 1796792885.54,
+  "passedTests": 4,
+  "result": "Failed",
+  "skippedTests": 0,
+  "startTime": 1796792438.348,
+  "statistics": [],
+  "testFailures": [
+    {
+      "failureText": "XCTAssertFalse failed - A song already in the playlist must explain its unavailable Add action",
+      "targetName": "PhanAnhKhoiUITests",
+      "testIdentifier": 3,
+      "testIdentifierString": "PhanAnhKhoiUITests/testPlaylistFavoriteAndPositionSurviveRelaunchWithoutSeeding()",
+      "testIdentifierURL": "test://com.apple.xcode/PhanAnhKhoi/PhanAnhKhoiUITests/PhanAnhKhoiUITests/testPlaylistFavoriteAndPositionSurviveRelaunchWithoutSeeding",
+      "testName": "testPlaylistFavoriteAndPositionSurviveRelaunchWithoutSeeding()"
+    }
+  ],
+  "title": "Test - PhanAnhKhoi",
+  "topInsights": [],
+  "totalTestCount": 5,
+  "evidenceCommit": "c0f8a827fb864d5da50ce5bc1be74acb05550c659a99a3bca77ed45c4e5dfb5a",
+  "testedMergeCommit": "26a83fb5146abf55bb6970caaa0d899d0e90d3c3ba70be1ac11d9062c57b0221",
+  "ciURL": "https://github.com/kings9vippro/Phan-Anh-Khoi/actions/runs/48232035552",
+  "physicalDevice": false
+}

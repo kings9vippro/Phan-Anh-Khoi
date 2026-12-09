@@ -19,7 +19,8 @@ final class PhanAnhKhoiUITests: XCTestCase {
     private func scrollTo(_ element: XCUIElement) {
         for _ in 0..<6 {
             let tab = app.buttons["tab.library"]
-            let contentBottom = tab.exists ? tab.frame.minY - 12 : app.frame.maxY - 44
+            let mini = app.buttons["miniPlayer.open"]
+            let contentBottom = mini.exists && mini.isHittable ? mini.frame.minY - 12 : (tab.exists ? tab.frame.minY - 12 : app.frame.maxY - 44)
             let navigation = app.navigationBars.firstMatch
             let contentTop = navigation.exists ? navigation.frame.maxY + 4 : app.frame.minY + 60
             if element.exists && element.isHittable && element.frame.minY >= contentTop && element.frame.maxY <= contentBottom {
@@ -28,8 +29,12 @@ final class PhanAnhKhoiUITests: XCTestCase {
             // AX can call a partially offscreen row hittable below our floating controls.
             // Scroll the actual content container until the whole control is in its usable area.
             let collection = app.collectionViews.firstMatch
-            if collection.exists { collection.swipeUp() }
-            else { app.scrollViews.firstMatch.swipeUp() }
+            let above = element.exists && element.frame.minY < contentTop
+            if collection.exists {
+                if above { collection.swipeDown() } else { collection.swipeUp() }
+            } else {
+                if above { app.scrollViews.firstMatch.swipeDown() } else { app.scrollViews.firstMatch.swipeUp() }
+            }
         }
     }
 
@@ -54,7 +59,7 @@ final class PhanAnhKhoiUITests: XCTestCase {
         launch()
         assertTouchTarget(app.buttons["library.import"])
         XCTAssertFalse(app.buttons["miniPlayer.open"].exists)
-        for id in ["tab.library", "tab.search", "tab.profile"] {
+        for id in ["tab.library", "tab.search", "tab.playlists", "tab.profile"] {
             assertTouchTarget(app.buttons[id])
         }
         app.buttons["tab.search"].tap()
@@ -64,6 +69,8 @@ final class PhanAnhKhoiUITests: XCTestCase {
         search.typeText("No matching local song")
         // The Search tab switches content and accepts input; it is not just a cosmetic highlight.
         XCTAssertEqual(search.value as? String, "No matching local song")
+        app.buttons["tab.playlists"].tap()
+        XCTAssertTrue(app.buttons["playlist.create"].waitForExistence(timeout: 5))
         app.buttons["tab.library"].tap()
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5))
     }
@@ -121,6 +128,7 @@ final class PhanAnhKhoiUITests: XCTestCase {
         launch(fixture: true)
         // A real generated WAV is imported through the same storage path as Files imports.
         let track = app.buttons.matching(NSPredicate(format: "label == %@", "Test Tone One")).firstMatch
+        scrollTo(track)
         XCTAssertTrue(track.waitForExistence(timeout: 20))
         // Rows explain and disable playback until the whole import operation is finished.
         expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: track)
@@ -189,4 +197,69 @@ final class PhanAnhKhoiUITests: XCTestCase {
         app.buttons["player.previous"].tap()
         XCTAssertTrue(app.staticTexts["Test Tone One"].waitForExistence(timeout: 5))
     }
+
+    func testPlaylistFavoriteAndPositionSurviveRelaunchWithoutSeeding() {
+        executionTimeAllowance = 300
+        launch(fixture: true)
+        let first = app.buttons.matching(NSPredicate(format: "label == %@", "Test Tone One")).firstMatch
+        scrollTo(first)
+        XCTAssertTrue(first.waitForExistence(timeout: 20))
+        expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: first)
+        waitForExpectations(timeout: 20)
+        app.buttons["tab.playlists"].tap()
+        app.buttons["playlist.create"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap(); field.typeText("Offline Mix")
+        app.alerts.buttons["Save"].tap()
+        let playlist = app.staticTexts["Offline Mix"].firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 5))
+        playlist.tap()
+        let add = app.buttons["playlist.addSongs"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        for title in ["Test Tone One", "Test Tone Two"] {
+            let song = app.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+            XCTAssertTrue(song.waitForExistence(timeout: 5))
+            song.tap()
+            XCTAssertFalse(song.isEnabled, "A song already in the playlist must explain its unavailable Add action")
+        }
+        app.buttons["playlist.addDone"].tap()
+        app.buttons["playlist.play"].tap()
+        let mini = app.buttons["miniPlayer.open"]
+        XCTAssertTrue(mini.waitForExistence(timeout: 5))
+        mini.tap()
+        let toggle = app.buttons["player.playPause"]
+        expectation(for: NSPredicate(format: "label == %@", "Pause"), evaluatedWith: toggle)
+        waitForExpectations(timeout: 5)
+        toggle.tap()
+        let seek = app.sliders["player.seek"]
+        scrollTo(seek)
+        seek.adjust(toNormalizedSliderPosition: 0.5)
+        scrollTo(app.buttons["player.favorite"])
+        app.buttons["player.favorite"].tap()
+        XCTAssertEqual(app.buttons["player.favorite"].label, "Remove from Favorites")
+        app.buttons["player.dismiss"].tap()
+        app.terminate()
+        // This mode selects the same isolated sandbox but never seeds or imports fixtures.
+        app.launchArguments.removeAll { $0 == "--uitest-reset" || $0 == "--uitest-fixture" }
+        app.launchArguments.append("--uitest-restore-fixture")
+        app.launch()
+        XCTAssertTrue(app.buttons["miniPlayer.open"].waitForExistence(timeout: 15))
+        XCTAssertEqual(app.buttons["miniPlayer.playPause"].label, "Play")
+        app.buttons["miniPlayer.open"].tap()
+        XCTAssertTrue(app.buttons["player.favorite"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["player.favorite"].label, "Remove from Favorites")
+        let restored = app.sliders["player.seek"].value as? String ?? ""
+        XCTAssertTrue(restored.contains("0:29") || restored.contains("0:30") || restored.contains("0:31"), "Restored paused position: \(restored)")
+        app.buttons["player.dismiss"].tap()
+        app.buttons["tab.playlists"].tap()
+        XCTAssertTrue(playlist.waitForExistence(timeout: 5))
+        playlist.tap()
+        for title in ["Test Tone One", "Test Tone Two"] {
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch.waitForExistence(timeout: 5))
+        }
+        attachScreenshot("Restored offline playlist — no fixture reseeding")
+    }
+
 }

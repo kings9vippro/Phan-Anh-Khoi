@@ -2,11 +2,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private enum AppTab: String, CaseIterable {
-    case library, search, profile
+    case library, search, playlists, profile
     var title: LocalizedStringKey {
         switch self {
         case .library: "tab.library"
         case .search: "tab.search"
+        case .playlists: "tab.playlists"
         case .profile: "tab.profile"
         }
     }
@@ -14,7 +15,8 @@ private enum AppTab: String, CaseIterable {
         switch self {
         case .library: "square.stack.fill"
         case .search: "magnifyingglass"
-        case .profile: "person.crop.circle"
+        case .playlists: "music.note.list"
+        case .profile: "gearshape"
         }
     }
 }
@@ -33,6 +35,7 @@ struct RootView: View {
                 switch tab {
                 case .library: LibraryView(importing: $importing)
                 case .search: SearchView(importing: $importing)
+                case .playlists: PlaylistsView()
                 case .profile: ProfileView()
                 }
             }
@@ -49,6 +52,7 @@ struct RootView: View {
                 .padding(.bottom, 8)
             }
         }
+        .id(tab) // Each tab starts at its own root; a pushed playlist must not cover another tab.
         .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
         .tint(Color(red: 0.19, green: 0.46, blue: 0.43))
         .fileImporter(isPresented: $importing, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
@@ -69,7 +73,7 @@ struct RootView: View {
         HStack(spacing: 4) {
             Button { showingPlayer = true } label: {
                 HStack(spacing: 12) {
-                    SoundMark(size: 44)
+                    TrackArtwork(track: track, size: 44)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                         Text("player.open").font(.caption).foregroundStyle(.secondary)
@@ -99,7 +103,7 @@ struct RootView: View {
                 } label: {
                     VStack(spacing: 4) {
                         Image(systemName: item.symbol).font(.system(size: 18, weight: .semibold))
-                        Text(item.title).font(.caption2.weight(.medium))
+                        Text(item.title).font(.caption2.weight(.medium)).lineLimit(2).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .foregroundStyle(tab == item ? Color.accentColor : Color.secondary)

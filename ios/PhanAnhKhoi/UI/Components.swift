@@ -71,13 +71,16 @@ struct TrackRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                SoundMark(size: 48)
+                TrackArtwork(track: track, size: 48)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(track.title).font(.body.weight(.medium)).foregroundStyle(.primary).lineLimit(2)
                     Text(player.isImporting ? NSLocalizedString("library.importing", comment: "Library operation in progress") : (track.artist ?? NSLocalizedString("track.local", comment: "Imported local audio")))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
+                if player.favoriteIDs.contains(track.id) {
+                    Image(systemName: "heart.fill").font(.caption).foregroundStyle(Color.accentColor).accessibilityHidden(true)
+                }
                 if player.currentTrack?.id == track.id {
                     Image(systemName: player.isPlaying ? "speaker.wave.2.fill" : "pause.fill")
                         .foregroundStyle(Color.accentColor).accessibilityHidden(true)
@@ -91,7 +94,7 @@ struct TrackRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(track.title))
-        .accessibilityHint(Text(player.isImporting ? "library.importing" : "track.playHint"))
+        .accessibilityHint(Text(LocalizedStringKey(player.isImporting ? "library.importing" : "track.playHint")))
         .disabled(player.isImporting)
     }
 }

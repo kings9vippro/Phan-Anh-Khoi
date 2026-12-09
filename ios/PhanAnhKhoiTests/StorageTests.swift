@@ -1,5 +1,8 @@
 import AVFoundation
 import XCTest
+import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
 @testable import PhanAnhKhoi
 
 final class StorageTests: XCTestCase {
@@ -117,6 +120,98 @@ final class StorageTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: damaged.path))
     }
 
+    func testDuplicateContentWithDifferentNameIsRejectedAcrossStorageRelaunch() async throws {
+        let source = try makeWAV(at: temporary.appendingPathComponent("Original.wav"))
+        let renamed = temporary.appendingPathComponent("Renamed.wav")
+        try FileManager.default.copyItem(at: source, to: renamed)
+        let root = temporary.appendingPathComponent("Library")
+        let storage = LibraryStorage(root: root)
+        let track = try await storage.importFile(source)
+        try await storage.save(StoredLibrary(tracks: [track]))
+        let reopened = LibraryStorage(root: root)
+        _ = try await reopened.load()
+        do { _ = try await reopened.importFile(renamed); XCTFail("Identical bytes accepted under a new name") }
+        catch StorageError.duplicate { }
+        let files = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Audio").path)
+        XCTAssertEqual(files.count, 1)
+        XCTAssertEqual(track.contentHash?.count, 64)
+    }
+
+    func testPreUpdateManifestPreservesIdentityEmptyQueueAndPosition() async throws {
+        let root = temporary.appendingPathComponent("Library")
+        let storage = LibraryStorage(root: root)
+        let source = try makeWAV(at: temporary.appendingPathComponent("PreUpdate.wav"))
+        let track = try await storage.importFile(source)
+        let legacy: [String: Any] = ["tracks": [["id": track.id.uuidString, "title": "My title", "filename": track.filename]],
+            "queueIDs": [], "currentID": track.id.uuidString, "position": 0.75, "appVolume": 0.5]
+        try JSONSerialization.data(withJSONObject: legacy).write(to: root.appendingPathComponent("library.json"))
+        let restored = try await storage.load()
+        XCTAssertEqual(restored.tracks.first?.id, track.id)
+        XCTAssertEqual(restored.tracks.first?.title, "My title")
+        XCTAssertEqual(restored.tracks.first?.contentHash?.count, 64)
+        XCTAssertTrue(restored.queueIDs.isEmpty)
+        XCTAssertEqual(restored.position, 0.75)
+        XCTAssertEqual(restored.appVolume, 0.5)
+        XCTAssertTrue(restored.favoriteIDs.isEmpty)
+        XCTAssertTrue(restored.playlists.isEmpty)
+        XCTAssertEqual(restored.repeatMode, .off)
+    }
+
+    func testOversizedManifestWritePreservesPreviousValidState() async throws {
+        let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
+        try await storage.save(StoredLibrary(position: 2.5))
+        let oversized = Track(title: String(repeating: "x", count: 4 * 1024 * 1024), filename: "example.wav")
+        do { try await storage.save(StoredLibrary(tracks: [oversized])); XCTFail("Oversized state written") }
+        catch StorageError.libraryLimit { }
+        let restored = try await storage.load()
+        XCTAssertEqual(restored.position, 2.5)
+        XCTAssertTrue(restored.tracks.isEmpty)
+    }
+
+    func testArtworkPathCannotResolveDirectoryOrEscapeRoot() {
+        let storage = LibraryStorage(root: temporary)
+        for filename in ["", ".", "..", "../cover.jpg", "folder/cover.jpg", "folder\\cover.jpg"] {
+            let track = Track(title: "Invalid cover", filename: "audio.wav", artworkFilename: filename)
+            XCTAssertNil(storage.artworkURL(for: track))
+        }
+    }
+
+    func testM4AAACMetadataArtworkAndNativePlaybackPreparation() async throws {
+        let source = try makeWAV(at: temporary.appendingPathComponent("Encoded source.wav"))
+        let output = temporary.appendingPathComponent("Tagged.m4a")
+        let asset = AVURLAsset(url: source)
+        let exporter = try XCTUnwrap(AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A))
+        exporter.outputURL = output; exporter.outputFileType = .m4a
+        func text(_ key: AVMetadataKey, _ value: String) -> AVMetadataItem {
+            let item = AVMutableMetadataItem(); item.keySpace = .common; item.key = key as NSString
+            item.value = value as NSString; return item
+        }
+        let artwork = AVMutableMetadataItem(); artwork.keySpace = .common
+        artwork.key = AVMetadataKey.commonKeyArtwork as NSString
+        let pixels = try XCTUnwrap(CGContext(data: nil, width: 8, height: 8, bitsPerComponent: 8,
+            bytesPerRow: 32, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        pixels.setFillColor(CGColor(red: 0.2, green: 0.6, blue: 0.5, alpha: 1)); pixels.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        let image = try XCTUnwrap(pixels.makeImage()); let bytes = NSMutableData()
+        let writer = try XCTUnwrap(CGImageDestinationCreateWithData(bytes as CFMutableData, UTType.png.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(writer, image, nil); XCTAssertTrue(CGImageDestinationFinalize(writer))
+        artwork.value = bytes; artwork.dataType = "com.apple.metadata.datatype.PNG"
+        exporter.metadata = [text(.commonKeyTitle, "Original title"), text(.commonKeyArtist, "Test artist"),
+                             text(.commonKeyAlbumName, "Test album"), artwork]
+        await exporter.export()
+        XCTAssertEqual(exporter.status, .completed, exporter.error?.localizedDescription ?? "M4A export failed")
+        let storage = LibraryStorage(root: temporary.appendingPathComponent("Library"))
+        let track = try await storage.importFile(output)
+        XCTAssertEqual(track.title, "Original title"); XCTAssertEqual(track.artist, "Test artist")
+        XCTAssertEqual(track.album, "Test album")
+        let cover = try XCTUnwrap(storage.artworkURL(for: track))
+        let thumbnail = await ArtworkLoader.shared.image(for: cover)
+        XCTAssertNotNil(thumbnail)
+        let decoded = try AVAudioPlayer(contentsOf: storage.audioURL(for: track))
+        XCTAssertTrue(decoded.prepareToPlay()); XCTAssertGreaterThan(decoded.duration, 1)
+        try FileManager.default.removeItem(at: output)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try storage.audioURL(for: track).path))
+    }
+
     func testTraversalFilenameRejected() throws {
         let storage = LibraryStorage(root: temporary)
         let track = Track(title: "Invalid", filename: "../outside.wav")
@@ -127,12 +222,15 @@ final class StorageTests: XCTestCase {
 /// Tests generate their own original PCM; no media is copied from the retained application.
 @discardableResult
 func makeWAV(at url: URL, seconds: Double = 2) throws -> URL {
+    let seed = url.lastPathComponent.utf8.reduce(UInt32(2166136261)) { ($0 &* 16777619) ^ UInt32($1) }
+    let frequency = Double(220 + seed % 1000)
+    let phase = Double(seed) / Double(UInt32.max) * 2 * Double.pi
     let format = AVAudioFormat(standardFormatWithSampleRate: 8_000, channels: 1)!
     let frames = AVAudioFrameCount(8_000 * seconds)
     let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
     buffer.frameLength = frames
     for index in 0..<Int(frames) {
-        buffer.floatChannelData![0][index] = Float(sin(2 * Double.pi * 440 * Double(index) / 8_000)) * 0.05
+        buffer.floatChannelData![0][index] = Float(sin(2 * Double.pi * frequency * Double(index) / 8_000 + phase)) * 0.05
     }
     let file = try AVAudioFile(forWriting: url, settings: format.settings)
     try file.write(from: buffer)

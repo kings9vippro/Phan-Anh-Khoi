@@ -30,8 +30,8 @@ def verify_source():
     require(files, 'Native app has no files')
     project = PROJECT.read_text()
     require('com.phamanhkhoi.player' in project, 'New target identity missing')
-    require(re.search(r'MARKETING_VERSION"?\s*=\s*"?1\.0\.0"?\s*;', project), 'Expected native version 1.0.0')
-    require(re.search(r'CURRENT_PROJECT_VERSION"?\s*=\s*"?1"?\s*;', project), 'Expected native build 1')
+    require(re.search(r'MARKETING_VERSION"?\s*=\s*"?1\.1\.0"?\s*;', project), 'Expected native version 1.1.0')
+    require(re.search(r'CURRENT_PROJECT_VERSION"?\s*=\s*"?2"?\s*;', project), 'Expected native build 2')
     require(not re.search(r'milyan|\.ipa\b|\bPayload/', project, re.I), 'Project refers to legacy package/binary')
     swift_files = [p for p in files if p.suffix == '.swift']
     require(swift_files, 'No real Swift source')
@@ -85,7 +85,7 @@ def verify_source():
         'static_release_boundary': 'pass',
         'legacy_ipa_sha256': ORIGINAL_SHA256,
         'new_identity': 'com.phamanhkhoi.player',
-        'native_version': '1.0.0 (1)',
+        'native_version': '1.1.0 (2)',
         'swift_source_files': len(swift_files),
         'checked_release_files': len(files),
         'legal_only_legacy_mentions': legal_mentions,
@@ -104,8 +104,8 @@ def verify_built_app(app):
     info = plistlib.loads(info_path.read_bytes())
     require(info.get('CFBundleIdentifier') == 'com.phamanhkhoi.player', 'Built app identity mismatch')
     require(info.get('CFBundleDisplayName') == 'Phan Anh Khôi', 'Built display name mismatch')
-    require(info.get('CFBundleShortVersionString') == '1.0.0', 'Built version mismatch')
-    require(str(info.get('CFBundleVersion')) == '1', 'Built version/build mismatch')
+    require(info.get('CFBundleShortVersionString') == '1.1.0', 'Built version mismatch')
+    require(str(info.get('CFBundleVersion')) == '2', 'Built version/build mismatch')
     executable = info.get('CFBundleExecutable')
     require(isinstance(executable, str) and executable not in ('', '.', '..')
             and Path(executable).name == executable and '\\' not in executable, 'Unsafe built executable path')
@@ -132,7 +132,7 @@ def verify_built_app(app):
         require(generated_package_marker or hashlib.sha256(data).digest() not in old_hashes,
                 f'Built resource copied from retained IPA: {rel}')
         require(b'PRIVATE KEY-----' not in data, f'Private key material in built bundle: {rel}')
-        require(b'--uitest-fixture' not in data and b'--uitest-reset' not in data,
+        require(b'--uitest-fixture' not in data and b'--uitest-reset' not in data and b'--uitest-restore-fixture' not in data,
                 f'DEBUG UI fixture strings leaked into Release: {rel}')
         # Decode binary property lists/UTF-16 strings too: Vietnamese localization values
         # can store ASCII brand letters interleaved with NULs in a binary plist.

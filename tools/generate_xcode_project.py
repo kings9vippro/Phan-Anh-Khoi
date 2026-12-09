@@ -69,7 +69,7 @@ for name, directory, product_type in (
     is_app=name=='PhanAnhKhoi'
     product=add(name+'Product','PBXFileReference',explicitFileType='wrapper.application' if is_app else 'wrapper.cfbundle',includeInIndex='0',path=name+('.app' if is_app else '.xctest'),sourceTree='BUILT_PRODUCTS_DIR')
     products.append(product)
-    settings={'PRODUCT_NAME':'$(TARGET_NAME)','PRODUCT_BUNDLE_IDENTIFIER':'com.phamanhkhoi.player'+('' if is_app else '.'+name.lower()),'SWIFT_VERSION':'5.0','IPHONEOS_DEPLOYMENT_TARGET':'17.0','TARGETED_DEVICE_FAMILY':'1,2','SDKROOT':'iphoneos','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator','CODE_SIGN_STYLE':'Automatic','MARKETING_VERSION':'1.0.0','CURRENT_PROJECT_VERSION':'1','SWIFT_EMIT_LOC_STRINGS':'YES'}
+    settings={'PRODUCT_NAME':'$(TARGET_NAME)','PRODUCT_BUNDLE_IDENTIFIER':'com.phamanhkhoi.player'+('' if is_app else '.'+name.lower()),'SWIFT_VERSION':'5.0','IPHONEOS_DEPLOYMENT_TARGET':'17.0','TARGETED_DEVICE_FAMILY':'1,2','SDKROOT':'iphoneos','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator','CODE_SIGN_STYLE':'Automatic','MARKETING_VERSION':'1.1.0','CURRENT_PROJECT_VERSION':'2','SWIFT_EMIT_LOC_STRINGS':'YES'}
     deps=[]
     if is_app:
         settings.update(INFOPLIST_FILE='PhanAnhKhoi/Resources/Info.plist',GENERATE_INFOPLIST_FILE='NO',ASSETCATALOG_COMPILER_APPICON_NAME='AppIcon',LD_RUNPATH_SEARCH_PATHS='$(inherited) @executable_path/Frameworks')

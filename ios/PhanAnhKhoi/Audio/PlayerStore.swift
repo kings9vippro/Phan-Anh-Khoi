@@ -16,6 +16,12 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published private(set) var errorMessage: String?
     @Published private(set) var isImporting = true
     @Published private(set) var storedBytes: Int64 = 0
+    @Published private(set) var favoriteIDs: Set<UUID> = []
+    @Published private(set) var playlists: [Playlist] = []
+    @Published private(set) var shuffleEnabled = false
+    @Published private(set) var repeatMode: PlaybackRepeatMode = .off
+    @Published private(set) var importProgress: ImportProgress?
+    @Published private(set) var importWasCancelled = false
     var storageLimitBytes: Int64 { storage.maximumBytes }
     var appliedPlaybackVolume: Float? { player?.volume }
 
@@ -27,19 +33,28 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var request = UUID()
     private var timer: Timer?
     private var restoreTask: Task<Void, Never>?
-    private var persistenceTask: Task<Void, Never>?
+    private var persistenceTask: Task<Bool, Never>?
     private var loadingTask: Task<Void, Never>?
+    private var artworkTask: Task<Void, Never>?
+    private var nowPlayingArtwork: MPMediaItemArtwork?
     private var notificationTokens: [NSObjectProtocol] = []
     private var remoteTargets: [(MPRemoteCommand, Any)] = []
     private var resumeAfterInterruption = false
     private var lastSavedSecond = -1
     private var removingIDs: Set<UUID> = []
+    private var importCancellationRequested = false
 
     init(storage: LibraryStorage = LibraryStorage(), configureAudioSession: Bool = true) {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--uitest-fixture") || ProcessInfo.processInfo.arguments.contains("--uitest-reset") {
-            self.storage = LibraryStorage(root: FileManager.default.temporaryDirectory
-                .appendingPathComponent("PhanAnhKhoi-UITests-" + UUID().uuidString, isDirectory: true))
+        if ProcessInfo.processInfo.arguments.contains("--uitest-fixture") || ProcessInfo.processInfo.arguments.contains("--uitest-reset") || ProcessInfo.processInfo.arguments.contains("--uitest-restore-fixture") {
+            let restoringFixture = ProcessInfo.processInfo.arguments.contains("--uitest-restore-fixture")
+            let fixture = ProcessInfo.processInfo.arguments.contains("--uitest-fixture") || restoringFixture
+            let testRoot = FileManager.default.temporaryDirectory.appendingPathComponent(
+                fixture ? "PhanAnhKhoi-UITests-Fixture" : "PhanAnhKhoi-UITests-Empty", isDirectory: true)
+            if ProcessInfo.processInfo.arguments.contains("--uitest-reset"), !restoringFixture {
+                try? FileManager.default.removeItem(at: testRoot)
+            }
+            self.storage = LibraryStorage(root: testRoot)
         } else { self.storage = storage }
         #else
         self.storage = storage
@@ -58,13 +73,15 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         remoteTargets.forEach { $0.0.removeTarget($0.1) }
         loadingTask?.cancel()
+        artworkTask?.cancel()
     }
 
     func waitUntilReady() async { await restoreTask?.value }
-    func flushPersistence() async { await persistenceTask?.value }
+    func flushPersistence() async { _ = await persistenceTask?.value }
     func clearError() { errorMessage = nil }
     func reportError(_ message: String) { errorMessage = message }
     func waitForPlaybackPreparation() async { await loadingTask?.value }
+    func artworkURL(for track: Track) -> URL? { storage.artworkURL(for: track) }
 
     /// No demo catalog or audio is bundled in release builds.
     func loadUITestFixtureIfRequested() async {
@@ -89,6 +106,16 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
             tracks = saved.tracks
             queue = saved.queueIDs.compactMap { id in tracks.first { $0.id == id } }
             appVolume = Self.clampedVolume(saved.appVolume)
+            let validIDs = Set(tracks.map(\.id))
+            favoriteIDs = saved.favoriteIDs.intersection(validIDs)
+            playlists = saved.playlists.map { playlist in
+                var cleaned = playlist
+                var seen: Set<UUID> = []
+                cleaned.trackIDs = playlist.trackIDs.filter { validIDs.contains($0) && seen.insert($0).inserted }
+                return cleaned
+            }
+            shuffleEnabled = saved.shuffleEnabled
+            repeatMode = saved.repeatMode
             storedBytes = try await storage.usedBytes()
             if let id = saved.currentID, let track = tracks.first(where: { $0.id == id }) {
                 load(track, autoplay: false, position: saved.position)
@@ -100,20 +127,145 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     func importFiles(_ urls: [URL]) async {
         await waitUntilReady()
-        guard !isImporting else { return }
+        guard !isImporting, !urls.isEmpty else { return }
         isImporting = true
+        importCancellationRequested = false
+        importWasCancelled = false
+        importProgress = ImportProgress(completed: 0, total: urls.count, filename: "")
         defer { isImporting = false }
         var failures: [String] = []
-        for url in urls {
+        importBatch: for url in urls {
+            // Finish the current atomic copy/save, then stop between files. Never discard
+            // successfully imported tracks when a provider, task or user interrupts a batch.
+            guard !importCancellationRequested, !Task.isCancelled else {
+                importWasCancelled = true
+                break
+            }
+            importProgress?.filename = String(url.lastPathComponent.prefix(160))
             do {
                 let track = try await storage.importFile(url)
                 tracks.append(track)
                 queue.append(track)
-                persist()
-            } catch { failures.append("\(url.lastPathComponent): \(error.localizedDescription)") }
+                let saved = await persist().value
+                guard saved else {
+                    // The owned copy remains recoverable. Do not call it a successful
+                    // import or continue the batch when its manifest cannot be saved.
+                    importProgress?.failed += 1
+                    importProgress?.completed += 1
+                    break importBatch
+                }
+                importProgress?.imported += 1
+            } catch StorageError.duplicate {
+                importProgress?.duplicates += 1
+            } catch {
+                importProgress?.failed += 1
+                // Keep an enormous provider selection from producing an unbounded alert.
+                if failures.count < 8 {
+                    failures.append("\(url.lastPathComponent.prefix(100)): \(error.localizedDescription.prefix(240))")
+                }
+            }
+            importProgress?.completed += 1
         }
+        importProgress?.filename = ""
         storedBytes = (try? await storage.usedBytes()) ?? storedBytes
         if !failures.isEmpty { errorMessage = failures.joined(separator: "\n") }
+    }
+
+    func cancelImport() {
+        guard isImporting, importProgress != nil else { return }
+        importCancellationRequested = true
+    }
+
+    func toggleFavorite(_ track: Track) {
+        guard tracks.contains(where: { $0.id == track.id }), !removingIDs.contains(track.id) else { return }
+        if !favoriteIDs.insert(track.id).inserted { favoriteIDs.remove(track.id) }
+        persist()
+    }
+
+    func createPlaylist(_ name: String) {
+        guard let name = validatedPlaylistName(name) else { return }
+        guard playlists.count < 128 else {
+            errorMessage = audioText("audio.error.playlistLimit", "The playlist limit is 128. Remove a playlist before creating another.")
+            return
+        }
+        playlists.append(Playlist(name: name))
+        persist()
+    }
+
+    func renamePlaylist(_ playlist: Playlist, to name: String) {
+        guard let name = validatedPlaylistName(name), let index = playlists.firstIndex(where: { $0.id == playlist.id }) else { return }
+        playlists[index].name = name
+        persist()
+    }
+
+    private func validatedPlaylistName(_ name: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= 80 else {
+            errorMessage = audioText("audio.error.playlistName", "Enter a playlist name between 1 and 80 characters.")
+            return nil
+        }
+        return trimmed
+    }
+
+    func deletePlaylist(_ playlist: Playlist) {
+        playlists.removeAll { $0.id == playlist.id }
+        persist()
+    }
+
+    func addToPlaylist(_ track: Track, playlist: Playlist) {
+        guard tracks.contains(where: { $0.id == track.id }), !removingIDs.contains(track.id),
+              let index = playlists.firstIndex(where: { $0.id == playlist.id }),
+              !playlists[index].trackIDs.contains(track.id) else { return }
+        playlists[index].trackIDs.append(track.id)
+        persist()
+    }
+
+    func removeFromPlaylist(_ track: Track, playlist: Playlist) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlist.id }) else { return }
+        playlists[index].trackIDs.removeAll { $0 == track.id }
+        persist()
+    }
+
+    func movePlaylistItems(id: UUID, from source: IndexSet, to destination: Int) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].trackIDs = Self.moved(playlists[index].trackIDs, from: source, to: destination)
+        persist()
+    }
+
+    func playPlaylist(_ playlist: Playlist) {
+        guard let stored = playlists.first(where: { $0.id == playlist.id }) else { return }
+        let available = Dictionary(tracks.filter { !removingIDs.contains($0.id) }.map { ($0.id, $0) },
+                                   uniquingKeysWith: { first, _ in first })
+        var selected = stored.trackIDs.compactMap { available[$0] }
+        guard !selected.isEmpty else { return }
+        if shuffleEnabled { selected.shuffle() }
+        queue = selected
+        load(selected[0], autoplay: true)
+    }
+
+    func enqueue(_ track: Track) {
+        guard tracks.contains(where: { $0.id == track.id }), !removingIDs.contains(track.id),
+              !queue.contains(where: { $0.id == track.id }) else { return }
+        queue.append(track)
+        persist(); updateNowPlaying()
+    }
+
+    func setShuffleEnabled(_ enabled: Bool) {
+        guard shuffleEnabled != enabled else { return }
+        shuffleEnabled = enabled
+        if enabled {
+            // Preserve the current item and already-played history. The queue is the
+            // actual upcoming order, so mini/full player and remote Next agree.
+            let start = currentTrack.flatMap { current in queue.firstIndex { $0.id == current.id }.map { $0 + 1 } } ?? 0
+            if start < queue.count { queue.replaceSubrange(start..., with: queue[start...].shuffled()) }
+        }
+        // Turning shuffle off keeps explicit queue edits and its displayed order.
+        persist(); updateNowPlaying()
+    }
+
+    func cycleRepeatMode() {
+        switch repeatMode { case .off: repeatMode = .all; case .all: repeatMode = .one; case .one: repeatMode = .off }
+        persist(); updateNowPlaying()
     }
 
     func play(_ track: Track) {
@@ -123,6 +275,12 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     func playQueueItem(_ track: Track) { play(track) }
+
+    /// Remote Play is idempotent, including while the decoder is preparing a track.
+    func resumePlayback() {
+        guard !isPlaying, !wantsPlayback else { return }
+        togglePlayback()
+    }
 
     func togglePlayback() {
         if isPlaying || wantsPlayback { pause() }
@@ -140,6 +298,16 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
             return
         }
         guard index+1 < queue.count else {
+            if repeatMode == .all, let first = queue.first {
+                if shuffleEnabled, queue.count > 1 {
+                    let last = queue[index]
+                    var remaining = queue.filter { $0.id != last.id }.shuffled()
+                    remaining.append(last)
+                    queue = remaining
+                }
+                load(queue.first ?? first, autoplay: true)
+                return
+            }
             pause()
             if let player, !player.isPlaying, currentTime >= duration - 0.1 { currentTime = duration }
             persist(); updateNowPlaying(); return
@@ -149,10 +317,12 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     func previous() {
         if currentTime > 3 { seek(to: 0); return }
-        guard let current = currentTrack, let index = queue.firstIndex(where: { $0.id == current.id }), index > 0 else {
+        guard let current = currentTrack, let index = queue.firstIndex(where: { $0.id == current.id }) else {
             seek(to: 0); return
         }
-        load(queue[index-1], autoplay: true)
+        if index > 0 { load(queue[index-1], autoplay: true) }
+        else if repeatMode == .all, let last = queue.last { load(last, autoplay: true) }
+        else { seek(to: 0) }
     }
 
     func seek(to position: Double) {
@@ -166,7 +336,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     func setVolume(_ volume: Float) {
         appVolume = Self.clampedVolume(volume)
         // AVAudioPlayer.volume is per-player gain. No MPVolumeView or system-volume writes.
-        player?.volume = appVolume
+        player?.setVolume(appVolume, fadeDuration: isPlaying ? 0.03 : 0)
         persist()
     }
 
@@ -181,6 +351,8 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         let selection = selection.filter { track in tracks.contains { $0.id == track.id } }
         guard !selection.isEmpty else { return }
         isImporting = true
+        importProgress = nil
+        importWasCancelled = false
         let selectedIDs = Set(selection.map(\.id))
         let originalQueue = queue
         removingIDs.formUnion(selectedIDs)
@@ -200,6 +372,8 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
                     try await storage.remove(track)
                     tracks.removeAll { $0.id == track.id }
                     queue.removeAll { $0.id == track.id }
+                    favoriteIDs.remove(track.id)
+                    for index in playlists.indices { playlists[index].trackIDs.removeAll { $0 == track.id } }
                 } catch {
                     failedIDs.insert(track.id)
                     failures.append(error.localizedDescription)
@@ -234,12 +408,19 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     func moveQueue(from source: IndexSet, to destination: Int) {
-        // SwiftUI owns no parallel queue state.
-        let moving = source.sorted().compactMap { queue.indices.contains($0) ? queue[$0] : nil }
-        let target = max(0, min(queue.count, destination)) - source.filter { $0 < destination }.count
-        for index in source.sorted(by: >) where queue.indices.contains(index) { queue.remove(at: index) }
-        queue.insert(contentsOf: moving, at: max(0, min(queue.count, target)))
-        persist()
+        queue = Self.moved(queue, from: source, to: destination)
+        persist(); updateNowPlaying()
+    }
+
+    private static func moved<T>(_ items: [T], from source: IndexSet, to destination: Int) -> [T] {
+        let indices = source.filter { items.indices.contains($0) }
+        let moving = indices.map { items[$0] }
+        let bounded = max(0, min(items.count, destination))
+        let target = bounded - indices.filter { $0 < bounded }.count
+        var result = items
+        for index in indices.sorted(by: >) { result.remove(at: index) }
+        result.insert(contentsOf: moving, at: max(0, min(result.count, target)))
+        return result
     }
 
     private func load(_ track: Track, autoplay: Bool, position: Double = 0) {
@@ -254,6 +435,14 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         wantsPlayback = autoplay
         updateNowPlaying()
         persist()
+        if configureAudioSession, let url = artworkURL(for: track) {
+            artworkTask = Task { [weak self] in
+                let image = await ArtworkLoader.shared.image(for: url)
+                guard let self, !Task.isCancelled, request == thisRequest, let image else { return }
+                nowPlayingArtwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+                updateNowPlaying()
+            }
+        }
         loadingTask = Task { [weak self] in
             guard let self else { return }
             do {
@@ -310,6 +499,8 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     private func stopCurrent() {
         loadingTask?.cancel()
+        artworkTask?.cancel(); artworkTask = nil
+        nowPlayingArtwork = nil
         request = UUID()
         player?.stop(); player = nil
         wantsPlayback = false; isPlaying = false
@@ -337,15 +528,23 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         persist()
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist() -> Task<Bool, Never> {
         let state = StoredLibrary(tracks: tracks, queueIDs: queue.map(\.id), currentID: currentTrack?.id,
-                                  position: currentTime, appVolume: appVolume)
+                                  position: currentTime, appVolume: appVolume, favoriteIDs: favoriteIDs,
+                                  playlists: playlists, shuffleEnabled: shuffleEnabled, repeatMode: repeatMode)
         let previous = persistenceTask
         persistenceTask = Task { [weak self, storage] in
             await previous?.value
-            do { try await storage.save(state) }
-            catch { self?.errorMessage = String(format: audioText("audio.error.save", "Library changes could not be saved. %@"), error.localizedDescription) }
+            do {
+                try await storage.save(state)
+                return true
+            } catch {
+                self?.errorMessage = String(format: audioText("audio.error.save", "Library changes could not be saved. %@"), error.localizedDescription)
+                return false
+            }
         }
+        return persistenceTask!
     }
 
     func handleInterruption(_ type: AVAudioSession.InterruptionType, options: AVAudioSession.InterruptionOptions = []) {
@@ -403,7 +602,7 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
             }
             remoteTargets.append((command, token))
         }
-        add(center.playCommand) { store in if !store.isPlaying { store.togglePlayback() } }
+        add(center.playCommand) { $0.resumePlayback() }
         add(center.pauseCommand) { $0.pause() }
         add(center.togglePlayPauseCommand) { $0.togglePlayback() }
         add(center.nextTrackCommand) { $0.next() }
@@ -425,16 +624,19 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
         center.togglePlayPauseCommand.isEnabled = currentTrack != nil || !queue.isEmpty
         center.changePlaybackPositionCommand.isEnabled = currentTrack != nil && duration > 0
         let index = currentTrack.flatMap { current in queue.firstIndex { $0.id == current.id } }
-        center.nextTrackCommand.isEnabled = index.map { $0+1 < queue.count } ?? !queue.isEmpty
+        center.nextTrackCommand.isEnabled = repeatMode == .all ? !queue.isEmpty : (index.map { $0+1 < queue.count } ?? !queue.isEmpty)
         center.previousTrackCommand.isEnabled = currentTrack != nil
         guard let track = currentTrack else { MPNowPlayingInfoCenter.default().nowPlayingInfo = nil; return }
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        var info: [String: Any] = [
             MPMediaItemPropertyTitle: track.title,
             MPMediaItemPropertyArtist: track.artist ?? audioText("audio.imported", "Imported audio"),
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0
         ]
+        if let album = track.album { info[MPMediaItemPropertyAlbumTitle] = album }
+        if let artwork = nowPlayingArtwork { info[MPMediaItemPropertyArtwork] = artwork }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
     /// Shared completion logic is also exercised with a prepared real player in tests.
@@ -448,7 +650,9 @@ final class PlayerStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
             return
         }
         let index = currentTrack.flatMap { current in queue.firstIndex { $0.id == current.id } }
-        if let index, index + 1 < queue.count { next() }
+        if repeatMode == .one, let track = currentTrack { load(track, autoplay: true) }
+        else if let index, index + 1 < queue.count { next() }
+        else if repeatMode == .all { next() }
         else {
             pause()
             // AVAudioPlayer may reset its own clock at end; retain the completed UI position.
